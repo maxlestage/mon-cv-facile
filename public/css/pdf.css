@@ -1,0 +1,270 @@
+/* Le CV en A4 (pdf.ry) et l'image d'aperçu des liens partagés. */
+:root {
+  --ink: #1a1815;
+  --muted: #4b4843;
+  --faint: #8f8a80;
+  --sea: #1b6f8c;
+  --line: rgba(20, 18, 15, 0.16);
+  --serif: "EB Garamond", Georgia, "Times New Roman", serif;
+}
+
+@page {
+  size: A4;
+  margin: 12mm 13mm 12mm 13mm;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body {
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 10.4pt;
+  line-height: 1.38;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* À l'écran, la page A4 est montrée comme une feuille. */
+@media screen {
+  body {
+    background: #e9e5dc;
+    padding: 24px 0;
+  }
+  .pdf {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 12mm 13mm;
+    background: #fff;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+  }
+}
+
+/* En-tête ------------------------------------------------------ */
+.pdf-head {
+  display: flex;
+  align-items: center;
+  gap: 6mm;
+  padding-bottom: 5mm;
+  border-bottom: 1.4pt solid var(--ink);
+}
+.pdf-photo {
+  width: 27mm;
+  height: 27mm;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  flex: none;
+}
+.pdf-ident h1 {
+  font-size: 27pt;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.pdf-title {
+  margin-top: 1.6mm;
+  font-size: 13pt;
+  font-style: italic;
+  color: var(--sea);
+}
+.pdf-contacts {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6mm 4.5mm;
+  margin-top: 2.6mm;
+  font-size: 9.4pt;
+  color: var(--muted);
+}
+
+/* Colonnes ---------------------------------------------------- */
+.pdf-body {
+  display: grid;
+  grid-template-columns: 1fr 56mm;
+  gap: 8mm;
+  margin-top: 5mm;
+}
+.pdf-side {
+  border-left: 0.6pt solid var(--line);
+  padding-left: 5mm;
+}
+
+/* Sections ---------------------------------------------------- */
+.pdf-section + .pdf-section {
+  margin-top: 4.6mm;
+}
+.pdf-section > h2 {
+  font-size: 8.6pt;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sea);
+  padding-bottom: 1.2mm;
+  margin-bottom: 2.4mm;
+  border-bottom: 0.6pt solid var(--line);
+  break-after: avoid;
+}
+.pdf-profile p + p {
+  margin-top: 1.6mm;
+}
+.pdf-note {
+  font-style: italic;
+  color: var(--muted);
+}
+
+/* Expériences et formation ------------------------------------ */
+.pdf-entry {
+  break-inside: avoid;
+}
+.pdf-entry + .pdf-entry {
+  margin-top: 3.4mm;
+}
+.pdf-entry-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 3mm;
+}
+.pdf-entry h3 {
+  font-size: 12pt;
+  font-weight: 600;
+}
+.pdf-period {
+  flex: none;
+  font-size: 9.2pt;
+  color: var(--faint);
+  font-variant-numeric: oldstyle-nums;
+}
+.pdf-role {
+  color: var(--muted);
+  font-size: 10pt;
+}
+.pdf-bullets {
+  margin: 1mm 0 0 4mm;
+}
+.pdf-bullets li {
+  padding-left: 1mm;
+}
+.pdf-bullets li::marker {
+  color: var(--sea);
+}
+.pdf-stack {
+  margin-top: 1mm;
+  font-size: 9pt;
+  color: var(--sea);
+}
+
+/* Autres expériences ------------------------------------------ */
+.pdf-others {
+  break-inside: avoid;
+}
+.pdf-others-list {
+  list-style: none;
+  font-size: 9.2pt;
+  color: var(--muted);
+}
+.pdf-others-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 3mm;
+  padding: 0.5mm 0;
+}
+.pdf-others-list strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* Colonne de droite ------------------------------------------- */
+.pdf-skill {
+  break-inside: avoid;
+}
+.pdf-skill + .pdf-skill {
+  margin-top: 2.2mm;
+}
+.pdf-skill h3 {
+  font-size: 10pt;
+  font-weight: 600;
+  font-style: italic;
+}
+.pdf-skill p,
+.pdf-side .pdf-section > p,
+.pdf-plain {
+  font-size: 9.2pt;
+  color: var(--muted);
+  line-height: 1.34;
+}
+.pdf-plain {
+  list-style: none;
+}
+.pdf-plain strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* Image d'aperçu (1200 × 630) --------------------------------- */
+.og {
+  width: 1200px;
+  height: 630px;
+  display: flex;
+  align-items: center;
+  gap: 64px;
+  padding: 0 88px;
+  background: #f7f4ec;
+  color: var(--ink);
+}
+.og-photo {
+  width: 380px;
+  height: 460px;
+  object-fit: cover;
+  object-position: 50% 50%;
+  border-radius: 6px;
+  flex: none;
+}
+.og-mark {
+  font-style: italic;
+  font-size: 64px;
+  font-weight: 500;
+  line-height: 1;
+  margin-bottom: 28px;
+}
+.og h1 {
+  font-size: 76px;
+  font-weight: 500;
+  line-height: 1;
+}
+.og-title {
+  margin-top: 18px;
+  font-size: 40px;
+  font-style: italic;
+  color: var(--sea);
+}
+.og-stack,
+.og-place {
+  margin-top: 26px;
+  font-size: 30px;
+  color: var(--muted);
+}
+.og-place {
+  margin-top: 6px;
+}
+@media screen {
+  body:has(.og) {
+    padding: 0;
+    background: #f7f4ec;
+  }
+}

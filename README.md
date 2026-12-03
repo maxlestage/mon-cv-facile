@@ -11,8 +11,11 @@ En ligne : https://cv-lestage-facile-655f1c8087f8.herokuapp.com/ (anglais : `/en
 | --- | --- |
 | `donnees.ry` | **tout le contenu du CV** (chaque texte en `{fr: "..." en: "..."}`) : le seul fichier à modifier |
 | `vues.ry` | la page, rendue par le serveur |
+| `pdf.ry` | la mise en page A4 du PDF (`/cv-pdf`, `/en/cv-pdf`) et l'image d'aperçu des liens (`/og`) |
 | `app.ry` | les routes (`/` en français, `/en` en anglais), la PWA, la sécurité |
-| `public/css/` | la feuille de style et les polices (EB Garamond, servies par le site) |
+| `public/css/` | les feuilles de style (site, PDF) et les polices (EB Garamond, servies par le site) |
+| `public/cv/` | le CV en PDF, en français et en anglais (faits par `scripts/generer.sh`) |
+| `scripts/generer.sh` | refait le PDF et les images d'aperçu à partir de `donnees.ry`, avec Chrome |
 | `public/js/cv.js` | menu, lignes dépliables, section active, impression, choix de la langue |
 | `public/img/` | photo, favicon et icônes de l'application |
 | `tests/app_test.ry` | les tests |
@@ -28,13 +31,29 @@ facile check    # vérifie tout sans rien lancer
 facile test     # les tests
 ```
 
+## Le PDF
+
+Le bouton **Télécharger le CV** donne un vrai PDF A4 (deux pages), mis en
+page à part : `Maxime-Lestage-CV.pdf` en français, `Maxime-Lestage-Resume.pdf`
+en anglais. Il est refait à chaque déploiement à partir de `donnees.ry` ;
+à la main : `./scripts/generer.sh` (il faut Chrome ou Chromium). La mise en
+page se voit dans le navigateur sur `/cv-pdf` et `/en/cv-pdf`.
+
+## Référencement et partage
+
+Chaque page a son URL canonique, ses liens `hreflang` FR / EN, ses données
+structurées schema.org (`ProfilePage` et `Person`) et une image d'aperçu
+1200 × 630 (`public/img/og-fr.png`, `og-en.png`) pour LinkedIn, WhatsApp,
+iMessage… Le site sert aussi `robots.txt` et `sitemap.xml`. L'adresse du site
+est dans `donnees.ry` (`site.url`), ou dans la variable `SITE_URL`.
+
 ## Application installable (PWA)
 
 - **iPhone / iPad** : ouvrir le site dans Safari → Partager → *Sur l'écran d'accueil*.
 - **Android / ordinateur** : menu de Chrome ou Edge → *Installer l'application*.
 
-Le service worker garde les deux langues, la feuille de style, les polices,
-la photo et les icônes : le CV s'ouvre et s'affiche à l'identique sans réseau.
+Le service worker garde les deux langues, les PDF, la feuille de style, les
+polices, la photo et les icônes : le CV s'ouvre et s'affiche à l'identique sans réseau.
 Chaque nouvelle version remplace l'ancienne au lancement suivant.
 
 ## Modifier depuis un téléphone
@@ -57,7 +76,8 @@ HEROKU_API_KEY=... ./deploy-heroku.sh            # app cv-lestage-facile
 HEROKU_API_KEY=... ./deploy-heroku.sh autre-app  # ou une autre app
 ```
 
-Le script vérifie et teste l'application, crée l'app Heroku si besoin (région
+Le script vérifie et teste l'application, refait le PDF et les images
+d'aperçu, crée l'app Heroku si besoin (région
 `eu`, stack `heroku-24`), met le programme `facile` et l'application dans un
 slug, l'envoie par la Platform API et le publie : rien n'est compilé sur
 Heroku. Le dyno lance `bin/facile serve .`, qui lit `PORT`.

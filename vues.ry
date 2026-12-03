@@ -7,6 +7,7 @@ use donnees
 
 cv = donnees.cv
 ui = donnees.ui
+site = donnees.site
 
 ## L'année du pied de page, lue au démarrage.
 annee = today().year
@@ -108,6 +109,7 @@ fn _experiences(lang) = section({class: "section" id: "experience" "aria-label":
     expandable(lang "exp-{i}" e.company [
       p({class: "role-line"} [em(t(e.role lang)) " · " t(e.period lang) " · " t(e.location lang)])
       ul({class: "highlights"} e.highlights.map { |h| li(t(h lang)) })
+      p({class: "stack-line"} [span({class: "meta-label"} t(ui.stack lang)) " " e.stack.join(" · ")])
     ])
   }
 ])
@@ -161,9 +163,33 @@ fn _contact(lang) = section({class: "section" id: "contact" "aria-label": t(ui.c
 ])
 
 fn _boutons(lang) = div({class: "bottom-ctas no-print" role: "group" "aria-label": t(ui.nav lang)} [
-  button({type: "button" class: "cta cta-light" "data-print": true} [t(ui.download_cv lang) " " span({"aria-hidden": "true"} "↓")])
+  a({class: "cta cta-light" href: t(site.pdf lang) download: true type: "application/pdf"} [t(ui.download_cv lang) " " span({"aria-hidden": "true"} "↓")])
   a({class: "cta cta-dark" href: "#contact"} [t(ui.contact lang) " " span({"aria-hidden": "true"} "···")])
 ])
+
+## Les données structurées (schema.org) : qui est la personne de cette page,
+## pour les moteurs de recherche et les aperçus de LinkedIn.
+fn json_ld(lang) = {
+  "@context": "https://schema.org"
+  "@type": "ProfilePage"
+  url: site.url + lien(lang)
+  inLanguage: lang
+  mainEntity: {
+    "@type": "Person"
+    name: cv.name
+    jobTitle: t(cv.title lang)
+    description: t(cv.summary lang)
+    image: site.url + cv.photo
+    url: site.url
+    email: "mailto:maxlestage@icloud.com"
+    telephone: "+33678786773"
+    address: {"@type": "PostalAddress" addressLocality: "Bordeaux" addressCountry: "FR"}
+    sameAs: cv.contacts.filter { |c| c.href != () and starts_with(c.href "https://") }.map { |c| c.href }
+    knowsLanguage: ["fr" "en"]
+    knowsAbout: cv.skills.take(3).flat_map { |g| g.items }
+    alumniOf: cv.education.map { |e| {"@type": "EducationalOrganization" name: e.school.split(" · ")[0]} }
+  }
+}
 
 ## À l'adresse de départ (/), la langue choisie la dernière fois, sinon celle
 ## du navigateur : un visiteur anglophone arrive sur /en, comme avant.
@@ -174,6 +200,12 @@ fn cv_page(lang) = page({
   lang: lang
   title: "{cv.name} — CV"
   description: t(ui.description lang)
+  url: lien(lang)
+  image: t(site.og_image lang)
+  type: "profile"
+  locale: if lang == "en" then "en_US" else "fr_FR"
+  site_name: "{cv.name} — CV"
+  json_ld: json_ld(lang)
   icon: "/static/img/favicon.png"
   theme_color: "#1a1815"
   alternates: {fr: "/" en: "/en" "x-default": "/"}

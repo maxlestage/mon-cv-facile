@@ -1,29 +1,26 @@
 # Le contenu du CV, en français et en anglais.
 # ÉDITE CE FICHIER POUR PERSONNALISER TON CV : chaque texte a une version
 # {fr: "..." en: "..."} ; aucune autre modification n'est nécessaire.
+# Le site, le PDF et les aperçus de partage sont faits à partir d'ici.
 
 ## Le CV : nom, titre, profil, contacts, expériences, formation, compétences, langues.
 cv = {
   name: "Maxime Lestage"
   # La photo, dans public/img.
   photo: "/static/img/profile.jpg"
-  title: {fr: "Ingénieur logiciel" en: "Software Engineer"}
+  title: {fr: "Ingénieur logiciel full-stack" en: "Full-stack Software Engineer"}
   summary: {
-    fr: "Ingénieur logiciel passionné par les nouvelles technologies. J'aime concevoir des applications web et mobiles, du back-end au front-end. Technologies de prédilection : Rust, Node.js, React.js."
-    en: "Software engineer passionate about new technologies. I enjoy building web and mobile applications, from back-end to front-end. Favorite stack: Rust, Node.js, React.js."
+    fr: "Ingénieur logiciel full-stack, passé par la R&D d'Orange. Je conçois et développe des applications web et mobiles de bout en bout, de l'API à l'interface, avec une attention particulière à la qualité du code et à l'expérience utilisateur. Technologies de prédilection : Rust, Node.js et React.js."
+    en: "Full-stack software engineer with an R&D background at Orange. I design and build web and mobile applications end to end, from the API to the interface, with a strong focus on code quality and user experience. Preferred technologies: Rust, Node.js and React.js."
   }
   note: [
     {
-      fr: "Ingénieur R&D chez Orange 🧠 — j'ai construit le futur de la tech, maintenant je reconstruis le mien."
-      en: "R&D Engineer at Orange 🧠 — I built the future of tech, now I'm rebuilding my own."
+      fr: "Trois ans d'ingénierie logicielle chez Orange, après un parcours atypique commencé dans l'industrie : la rigueur de l'atelier, appliquée au code."
+      en: "Three years of software engineering at Orange, after an unusual path that began in industry: workshop rigour, applied to code."
     }
     {
-      fr: "Suite à une tumeur, mon côté droit a posé sa dem' sans préavis. Résultat : hémiplégique, mais j'inverse la tendance si vite que les médecins n'en croient pas leurs scanners. 📈🦾"
-      en: "After a tumour, my right side handed in its notice with no warning. Result: hemiplegic — but I'm turning the tide so fast the doctors can't believe their scans. 📈🦾"
-    }
-    {
-      fr: "Mon quotidien : la semaine, hospitalisation complète — je jongle entre kiné intensive et « reboot » personnel à coups de code, pour rééduquer le corps autant que l'esprit ; le week-end, je rentre à la journée pour garder le lien avec le réel. Et je ne lâche rien. 💪"
-      en: "My routine: full-time hospital care during the week — juggling intensive physio and a personal “reboot” at the keyboard, retraining body and mind alike; on weekends I come home for the day to stay grounded in the real world. And I never give up. 💪"
+      fr: "Aujourd'hui, je traverse un problème de santé avec détermination : en parallèle d'une rééducation intensive, je continue de coder et de me former chaque jour."
+      en: "Today, I am facing a health challenge with determination: alongside intensive rehabilitation, I keep coding and learning every day."
     }
   ]
   contacts: [
@@ -38,43 +35,57 @@ cv = {
   experiences: [
     {
       company: "Orange S.A"
-      role: {fr: "Ingénieur logiciel" en: "Software Engineer"}
+      role: {fr: "Ingénieur logiciel — R&D" en: "Software Engineer — R&D"}
       period: {fr: "oct. 2022 — oct. 2025" en: "Oct. 2022 — Oct. 2025"}
+      start: "2022-10"
+      end: "2025-10"
       location: {fr: "Pessac, France" en: "Pessac, France"}
       highlights: [
-        {fr: "Développements back-end et front-end." en: "Back-end and front-end development."}
-        {fr: "Stack : Express.js, Prisma.js, Vue.js." en: "Stack: Express.js, Prisma.js, Vue.js."}
+        {fr: "Conception et développement de fonctionnalités full-stack au sein d'une équipe de recherche et développement." en: "Designed and built full-stack features within a research and development team."}
+        {fr: "Développement back-end en Node.js avec Express.js, et accès aux données avec l'ORM Prisma.js." en: "Back-end development in Node.js with Express.js, with data access through the Prisma.js ORM."}
+        {fr: "Réalisation des interfaces web en Vue.js, du composant à l'intégration avec les API." en: "Built the web interfaces in Vue.js, from components to API integration."}
       ]
+      stack: ["Node.js" "Express.js" "Prisma.js" "Vue.js"]
     }
     {
       company: "Georges SAS"
-      role: {fr: "Développeur web" en: "Web Developer"}
+      role: {fr: "Développeur web — stage" en: "Web Developer — internship"}
       period: {fr: "mars 2022 — avr. 2022" en: "Mar. 2022 — Apr. 2022"}
+      start: "2022-03"
+      end: "2022-04"
       location: {fr: "Bassens, France" en: "Bassens, France"}
       highlights: [
-        {fr: "Stage : travaux de débogage et création de fonctionnalités." en: "Internship: debugging work and feature development."}
-        {fr: "Stack : PHP, Symfony, Twig, Doctrine, MySQL, React.js." en: "Stack: PHP, Symfony, Twig, Doctrine, MySQL, React.js."}
+        {fr: "Analyse et correction d'anomalies sur une application Symfony (Twig, Doctrine, MySQL)." en: "Analysed and fixed defects in a Symfony application (Twig, Doctrine, MySQL)."}
+        {fr: "Développement de nouvelles fonctionnalités, côté serveur en PHP et côté client en React.js." en: "Developed new features, server-side in PHP and client-side in React.js."}
       ]
+      stack: ["PHP" "Symfony" "Twig" "Doctrine" "MySQL" "React.js"]
     }
     {
       company: "SportPXL"
-      role: {fr: "Développeur web" en: "Web Developer"}
+      role: {fr: "Développeur web — alternance" en: "Web Developer — apprenticeship"}
       period: {fr: "nov. 2020 — nov. 2021" en: "Nov. 2020 — Nov. 2021"}
+      start: "2020-11"
+      end: "2021-11"
       location: {fr: "Anglet, France" en: "Anglet, France"}
       highlights: [
-        {fr: "Contrat d'apprentissage. Montée en autonomie sur Ruby et JavaScript." en: "Apprenticeship. Self-taught Ruby and JavaScript."}
-        {fr: "Stack : Ruby, Ruby on Rails, Heroku." en: "Stack: Ruby, Ruby on Rails, Heroku."}
+        {fr: "Développement d'applications web en Ruby on Rails, déployées sur Heroku." en: "Developed Ruby on Rails web applications, deployed on Heroku."}
+        {fr: "Montée en compétences rapide et autonome sur Ruby et JavaScript pendant un an d'apprentissage." en: "Quickly and independently built up skills in Ruby and JavaScript over a one-year apprenticeship."}
       ]
+      stack: ["Ruby" "Ruby on Rails" "JavaScript" "Heroku"]
     }
     {
       company: "Arobiz"
-      role: {fr: "Intégrateur web" en: "Web Integrator"}
+      role: {fr: "Intégrateur web — stage" en: "Web Integrator — internship"}
       period: {fr: "févr. 2020 — juin 2020" en: "Feb. 2020 — Jun. 2020"}
+      start: "2020-02"
+      end: "2020-06"
       location: {fr: "Anglet, France" en: "Anglet, France"}
       highlights: [
-        {fr: "Stage : gestion des clients et prospects, actualisation du contenu pour améliorer le référencement naturel." en: "Internship: client and prospect management, content updates to improve organic search ranking."}
-        {fr: "Stack : PHP, Bootstrap." en: "Stack: PHP, Bootstrap."}
+        {fr: "Intégration et mise à jour de sites web clients en PHP et Bootstrap." en: "Integrated and updated client websites with PHP and Bootstrap."}
+        {fr: "Optimisation des contenus pour le référencement naturel (SEO)." en: "Optimised content for organic search (SEO)."}
+        {fr: "Suivi de la relation avec les clients et les prospects." en: "Managed relationships with clients and prospects."}
       ]
+      stack: ["PHP" "Bootstrap" "SEO"]
     }
   ]
   other_experiences: [
@@ -95,26 +106,26 @@ cv = {
       degree: {fr: "Mastère 1 — Expert en développement web" en: "Master 1 — Web Development Expert"}
       period: {fr: "sept. 2022 — oct. 2025" en: "Sep. 2022 — Oct. 2025"}
       details: [
-        {fr: "Développement mobile (Kotlin / Swift)." en: "Mobile development (Kotlin / Swift)."}
-        {fr: "Front-end avancé (React.js, Recoil.js, React Router)." en: "Advanced front-end (React.js, Recoil.js, React Router)."}
-        {fr: "Développement d'API (Express.js, Axum.rs, Salvo.rs)." en: "API development (Express.js, Axum.rs, Salvo.rs)."}
-        {fr: "Développement desktop (Electron.js)." en: "Desktop development (Electron.js)."}
+        {fr: "Développement mobile natif : Kotlin (Android) et Swift (iOS)." en: "Native mobile development: Kotlin (Android) and Swift (iOS)."}
+        {fr: "Front-end avancé : React.js, Recoil.js, React Router." en: "Advanced front-end: React.js, Recoil.js, React Router."}
+        {fr: "Conception d'API : Express.js (Node.js), Axum et Salvo (Rust)." en: "API design: Express.js (Node.js), Axum and Salvo (Rust)."}
+        {fr: "Applications desktop avec Electron.js." en: "Desktop applications with Electron.js."}
       ]
     }
     {
       school: "Université d'Helsinki · À distance"
-      degree: {fr: "FullStackOpen 22" en: "FullStackOpen 22"}
-      period: {fr: "Depuis mars 2022" en: "Since Mar. 2022"}
+      degree: {fr: "Full Stack Open" en: "Full Stack Open"}
+      period: {fr: "depuis mars 2022" en: "since Mar. 2022"}
       details: [
-        {fr: "Introduction au développement web moderne en JavaScript : applications monopages avec React.js et Node.js / Express.js." en: "Introduction to modern JavaScript web development: single-page applications with React.js and Node.js / Express.js."}
+        {fr: "Développement web moderne en JavaScript : applications monopages React.js et API Node.js / Express.js." en: "Modern JavaScript web development: React.js single-page applications and Node.js / Express.js APIs."}
       ]
     }
     {
       school: "OpenClassrooms · À distance"
-      degree: {fr: "Développeur web" en: "Web Developer"}
+      degree: {fr: "Développeur web — titre RNCP niveau 5 (Bac+2)" en: "Web Developer — level 5 diploma (2 years post-secondary)"}
       period: {fr: "nov. 2020 — nov. 2021" en: "Nov. 2020 — Nov. 2021"}
       details: [
-        {fr: "Diplôme de niveau 5 (Bac+2), enregistré au RNCP — fiche RNCP32173." en: "Level 5 diploma (2 years post-secondary), registered with the French RNCP — RNCP32173."}
+        {fr: "Diplôme enregistré au RNCP (fiche RNCP32173), préparé en alternance chez SportPXL." en: "Diploma registered with the French RNCP (RNCP32173), earned through an apprenticeship at SportPXL."}
       ]
     }
   ]
@@ -129,33 +140,48 @@ cv = {
     }
     {
       category: {fr: "Back-end" en: "Back-end"}
-      items: ["Actix" "Axum.rs" "Bun" "CodeIgniter" "Diesel" "Doctrine" "Elysia" "Express.js" "Fastify" "hapi" "Hono" "Koa" "Laravel" "NestJS" "Node.js" "Prisma.js" "Ruby on Rails" "Salvo.rs" "SeaORM" "Sinatra" "Symfony"]
+      items: ["Actix" "Axum" "Bun" "CodeIgniter" "Diesel" "Doctrine" "Elysia" "Express.js" "Fastify" "hapi" "Hono" "Koa" "Laravel" "NestJS" "Node.js" "Prisma.js" "Ruby on Rails" "Salvo" "SeaORM" "Sinatra" "Symfony"]
     }
     {
-      category: {fr: "Bases de données & outils" en: "Databases & tooling"}
-      items: ["Amazon S3" "Arch Linux" "Docker" "Git" "Heroku" "Kubuntu" "Linux" "Linux Mint" "Lubuntu" "macOS" "MongoDB" "MySQL" "Omarchy" "PostgreSQL" "Railway" "Redis" "Render" "SQLite" "Ubuntu" "VS Code" "Xubuntu"]
+      category: {fr: "Bases de données" en: "Databases"}
+      items: ["MongoDB" "MySQL" "PostgreSQL" "Redis" "SQLite"]
+    }
+    {
+      category: {fr: "DevOps & cloud" en: "DevOps & cloud"}
+      items: ["Amazon S3" "Docker" "Git" "Heroku" "Railway" "Render"]
+    }
+    {
+      category: {fr: "Systèmes & outils" en: "Systems & tooling"}
+      items: ["Arch Linux" "Linux Mint" "macOS" "Omarchy" "Ubuntu (Kubuntu, Lubuntu, Xubuntu)" "VS Code"]
     }
   ]
   strengths: [
     {
       name: {fr: "Autonomie" en: "Autonomy"}
       description: {
-        fr: "En cas de blocage, je sais chercher et trouver une solution, et identifier où poser les bonnes questions pour gagner du temps."
-        en: "When stuck, I can research and find a solution, and know where to ask the right questions to save time."
+        fr: "Face à un blocage, je cherche, j'expérimente et je sais vers qui me tourner avec les bonnes questions pour avancer vite."
+        en: "When stuck, I research, experiment and know who to turn to with the right questions to move forward quickly."
       }
     }
     {
       name: {fr: "Curiosité" en: "Curiosity"}
       description: {
-        fr: "Passionné par les nouvelles technologies, je me tiens à jour sur des sujets en évolution permanente comme l'informatique et la photographie."
-        en: "Passionate about new technologies, I keep up to date with constantly evolving topics such as software and photography."
+        fr: "Une veille constante sur les langages, les frameworks et les outils du web ; la même curiosité nourrit ma pratique de la photographie."
+        en: "Constantly keeping up with web languages, frameworks and tools; the same curiosity drives my photography."
       }
     }
     {
       name: {fr: "Persévérance" en: "Perseverance"}
       description: {
-        fr: "Face à un problème, je prends le recul nécessaire pour proposer une solution adéquate."
-        en: "Faced with a problem, I take the necessary step back to propose an appropriate solution."
+        fr: "Je prends le recul nécessaire pour analyser un problème en profondeur et proposer une solution adaptée et durable."
+        en: "I take the necessary step back to analyse a problem in depth and propose a suitable, lasting solution."
+      }
+    }
+    {
+      name: {fr: "Adaptabilité" en: "Adaptability"}
+      description: {
+        fr: "De l'atelier de chaudronnerie à l'ingénierie logicielle : un parcours qui m'a appris à apprendre vite, et le sens du concret."
+        en: "From the metalwork shop to software engineering: a path that taught me to learn fast and to stay practical."
       }
     }
   ]
@@ -165,14 +191,14 @@ cv = {
   ]
   languages: [
     {name: {fr: "Français" en: "French"} level: {fr: "Langue maternelle" en: "Native"}}
-    {name: {fr: "Anglais" en: "English"} level: {fr: "Technique (lu / écrit)" en: "Technical (read / written)"}}
+    {name: {fr: "Anglais" en: "English"} level: {fr: "Technique (lu, écrit)" en: "Technical (reading, writing)"}}
   ]
 }
 
 ## Les libellés de l'interface (titres de section, boutons).
 ui = {
   sections: {
-    summary: {fr: "Profil" en: "Summary"}
+    summary: {fr: "Profil" en: "Profile"}
     experience: {fr: "Expérience professionnelle" en: "Professional experience"}
     other_experience: {fr: "Autres expériences" en: "Other experience"}
     education: {fr: "Formation" en: "Education"}
@@ -190,5 +216,16 @@ ui = {
   menu: {fr: "Menu" en: "Menu"}
   menu_close: {fr: "Fermer" en: "Close"}
   download_cv: {fr: "Télécharger le CV" en: "Download CV"}
-  description: {fr: "CV de Maxime Lestage — Ingénieur logiciel" en: "Résumé of Maxime Lestage — Software Engineer"}
+  stack: {fr: "Technologies" en: "Technologies"}
+  description: {
+    fr: "Maxime Lestage, ingénieur logiciel full-stack à Bordeaux : Rust, Node.js, React.js. Expérience, formation, compétences et contact."
+    en: "Maxime Lestage, full-stack software engineer in Bordeaux, France: Rust, Node.js, React.js. Experience, education, skills and contact."
+  }
+}
+
+## Le site en ligne : les adresses canoniques, le PDF et les aperçus de partage.
+site = {
+  url: unwrap_or(env("SITE_URL") "https://cv-lestage-facile-655f1c8087f8.herokuapp.com")
+  pdf: {fr: "/static/cv/Maxime-Lestage-CV.pdf" en: "/static/cv/Maxime-Lestage-Resume.pdf"}
+  og_image: {fr: "/static/img/og-fr.png" en: "/static/img/og-en.png"}
 }

@@ -1,0 +1,113 @@
+# La version A4 du CV, faite pour le PDF : une page de mise en page à part
+# (public/css/pdf.css), imprimée en PDF par scripts/generer.sh avec Chrome.
+#   /cv-pdf      en français        /en/cv-pdf    en anglais
+# Le contenu vient de donnees.ry, comme le site.
+
+use donnees
+use vues
+
+cv = donnees.cv
+ui = donnees.ui
+site = donnees.site
+
+fn t(x lang) = vues.t(x lang)
+
+## L'adresse affichée sans https:// ni / final.
+fn _court(url) = url.replace("https://" "").replace("mailto:" "").replace("tel:" "")
+
+fn _entete(lang) = header({class: "pdf-head"} [
+  img({class: "pdf-photo" src: "/static/img/portrait.jpg" alt: ""})
+  div({class: "pdf-ident"} [
+    h1(cv.name)
+    p({class: "pdf-title"} t(cv.title lang))
+    ul({class: "pdf-contacts"} [
+      cv.contacts.filter { |c| c.href != () }.map { |c|
+        li(a({href: c.href} if starts_with(c.href "https://cv-") then _court(site.url) else c.value))
+      }
+      li(cv.contacts.filter { |c| c.href == () }.map { |c| if c.value == "B" then "{t(c.label lang)} B" else c.value }.join(" · "))
+    ])
+  ])
+])
+
+fn _section(classe titre contenu) = section({class: "pdf-section {classe}"} [h2(titre) contenu])
+
+fn _experience(lang e) = article({class: "pdf-entry"} [
+  div({class: "pdf-entry-head"} [
+    h3(e.company)
+    span({class: "pdf-period"} t(e.period lang))
+  ])
+  p({class: "pdf-role"} [em(t(e.role lang)) " · " t(e.location lang)])
+  ul({class: "pdf-bullets"} e.highlights.map { |h| li(t(h lang)) })
+  p({class: "pdf-stack"} e.stack.join(" · "))
+])
+
+fn _formation(lang f) = article({class: "pdf-entry"} [
+  div({class: "pdf-entry-head"} [
+    h3(f.school)
+    span({class: "pdf-period"} t(f.period lang))
+  ])
+  p({class: "pdf-role"} em(t(f.degree lang)))
+  ul({class: "pdf-bullets"} f.details.map { |d| li(t(d lang)) })
+])
+
+fn _colonne(lang) = aside({class: "pdf-side"} [
+  _section("" t(ui.sections.skills lang) cv.skills.map { |g|
+    div({class: "pdf-skill"} [h3(t(g.category lang)) p(g.items.join(" · "))])
+  })
+  _section("" t(ui.sections.languages lang) ul({class: "pdf-plain"} cv.languages.map { |l|
+    li([strong(t(l.name lang)) " — " t(l.level lang)])
+  }))
+  _section("" t(ui.sections.strengths lang) cv.strengths.map { |s|
+    div({class: "pdf-skill"} [h3(t(s.name lang)) p(t(s.description lang))])
+  })
+  _section("" t(ui.sections.interests lang) p(cv.interests.map { |x| t(x lang) }.join(" · ")))
+])
+
+fn _principal(lang) = div({class: "pdf-main"} [
+  _section("pdf-profile" t(ui.sections.summary lang) [
+    p(t(cv.summary lang))
+    cv.note.map { |n| p({class: "pdf-note"} t(n lang)) }
+  ])
+  _section("" t(ui.sections.experience lang) cv.experiences.map { |e| _experience(lang e) })
+  _section("" t(ui.sections.education lang) cv.education.map { |f| _formation(lang f) })
+  _section("pdf-others" t(ui.sections.other_experience lang) ul({class: "pdf-others-list"} cv.other_experiences.map { |e|
+    li([span([strong(e.org) " — " em(t(e.role lang))]) span({class: "pdf-period"} t(e.period lang))])
+  }))
+])
+
+## Le CV en A4, dans une langue.
+fn cv_pdf(lang) = page({
+  lang: lang
+  title: if lang == "en" then "{cv.name} — Résumé" else "{cv.name} — CV"
+  description: t(ui.description lang)
+  noindex: true
+  pwa: false
+  base_css: false
+  css: ["/static/css/fonts.css" "/static/css/pdf.css"]
+} [
+  div({class: "pdf"} [
+    _entete(lang)
+    div({class: "pdf-body"} [_principal(lang) _colonne(lang)])
+  ])
+])
+
+## L'image d'aperçu des liens partagés (1200 × 630), faite à partir du CV.
+fn og(lang) = page({
+  lang: lang
+  title: cv.name
+  noindex: true
+  pwa: false
+  base_css: false
+  css: ["/static/css/fonts.css" "/static/css/pdf.css"]
+} [
+  div({class: "og"} [
+    img({class: "og-photo" src: "/static/img/portrait-og.jpg" alt: ""})
+    div({class: "og-text"} [
+      p({class: "og-mark"} "M")
+      h1(cv.name)
+      p({class: "og-title"} t(cv.title lang))
+      p({class: "og-stack"} "Rust · Node.js · React.js")
+      p({class: "og-place"} "Bordeaux, France")
+    ])
+  ])
+])

@@ -861,3 +861,13 @@ em {
     color: #000;
   }
 }
+
+/* Technologies d'une expérience ------------------------------ */
+.stack-line {
+  margin-top: 0.7rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.stack-line .meta-label {
+  margin-right: 0.35rem;
+}

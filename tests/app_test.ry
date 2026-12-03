@@ -45,3 +45,31 @@ test "les polices sont servies par le site (hors ligne aussi)"
   assert_eq(client.get("/static/fonts/eb-garamond-normal-latin.woff2").status 200)
   assert(client.get("/sw.js").body.contains("/static/fonts/eb-garamond-italic-latin.woff2") "le service worker garde les polices")
 end
+
+test "le CV existe en PDF, dans les deux langues"
+  assert_eq(client.get("/static/cv/Maxime-Lestage-CV.pdf").status 200)
+  assert_eq(client.get("/static/cv/Maxime-Lestage-Resume.pdf").status 200)
+  assert(client.get("/").body.contains("href=\"/static/cv/Maxime-Lestage-CV.pdf\"") "le bouton télécharge le PDF français")
+  assert(client.get("/en").body.contains("href=\"/static/cv/Maxime-Lestage-Resume.pdf\"") "le bouton télécharge le PDF anglais")
+end
+
+test "la mise en page A4 répond et reste hors des moteurs de recherche"
+  r = client.get("/cv-pdf")
+  assert_eq(r.status 200)
+  assert(r.body.contains("noindex") "la page A4 n'est pas indexée")
+  assert_eq(client.get("/en/cv-pdf").status 200)
+end
+
+test "les liens partagés ont un aperçu et des données structurées"
+  r = client.get("/")
+  assert(r.body.contains("og:image") "image d'aperçu")
+  assert(r.body.contains("/static/img/og-fr.png") "l'image française")
+  assert(r.body.contains("application/ld+json") "données structurées")
+  assert(r.body.contains("\"@type\":\"Person\"") "une personne")
+  assert(r.body.contains("rel=\"canonical\"") "URL canonique")
+end
+
+test "robots.txt et sitemap.xml"
+  assert(client.get("/robots.txt").body.contains("Sitemap:") "robots.txt annonce le plan")
+  assert(client.get("/sitemap.xml").body.contains("<urlset") "le plan du site")
+end

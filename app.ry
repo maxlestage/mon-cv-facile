@@ -3,14 +3,35 @@
 #   facile check     vérifie tout, sans rien lancer
 #   facile test      lance les tests de tests/
 
+use donnees
 use vues
+use pdf
 
 fn _page(lang) = fn(req) = vues.cv_page(lang)
+fn _pdf(lang) = fn(req) = pdf.cv_pdf(lang)
+fn _og(lang) = fn(req) = pdf.og(lang)
+
+site = donnees.site.url
+
+fn robots(req) = "User-agent: *\nAllow: /\nDisallow: /cv-pdf\nDisallow: /en/cv-pdf\nDisallow: /og\nDisallow: /en/og\nSitemap: {site}/sitemap.xml\n"
+
+fn sitemap(req) = do
+  url = fn(chemin) = "  <url><loc>{site}{chemin}</loc><xhtml:link rel=\"alternate\" hreflang=\"fr\" href=\"{site}/\"/><xhtml:link rel=\"alternate\" hreflang=\"en\" href=\"{site}/en\"/></url>"
+  "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:xhtml=\"http://www.w3.org/1999/xhtml\">\n{url("/")}\n{url("/en")}\n</urlset>\n"
+    |> with_header("content-type" "application/xml")
+end
 
 app("Maxime Lestage — CV")
-  |> settings({lang: "fr"})
+  |> settings({lang: "fr" base_url: site})
   |> on_get("/" _page("fr"))
   |> on_get("/en" _page("en"))
+  # La mise en page A4 du PDF, et l'image des aperçus de partage (scripts/generer.sh).
+  |> on_get("/cv-pdf" _pdf("fr"))
+  |> on_get("/en/cv-pdf" _pdf("en"))
+  |> on_get("/og" _og("fr"))
+  |> on_get("/en/og" _og("en"))
+  |> on_get("/robots.txt" robots)
+  |> on_get("/sitemap.xml" sitemap)
   # Les adresses de la version React, gardées pour les liens déjà partagés.
   |> on_get("/profile.jpg" fn(req) = redirect("/static/img/profile.jpg" 301))
   |> on_get("/favicon.png" fn(req) = redirect("/static/img/favicon.png" 301))
@@ -43,6 +64,8 @@ app("Maxime Lestage — CV")
       "/static/img/profile.jpg"
       "/static/img/favicon.png"
       "/static/img/apple-touch-icon.png"
+      "/static/cv/Maxime-Lestage-CV.pdf"
+      "/static/cv/Maxime-Lestage-Resume.pdf"
       "/static/fonts/eb-garamond-normal-latin.woff2"
       "/static/fonts/eb-garamond-normal-latin-ext.woff2"
       "/static/fonts/eb-garamond-italic-latin.woff2"
