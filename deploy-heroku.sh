@@ -36,8 +36,6 @@ fi
 echo "-----> $("$FACILE" version)"
 "$FACILE" check "$HERE"
 "$FACILE" test "$HERE"
-# Le PDF et les images d'aperçu, refaits à partir de donnees.ry (avec Chrome).
-FACILE="$FACILE" "$HERE/scripts/generer.sh"
 
 # 2. L'application Heroku.
 if ! heroku GET "/apps/$APP" >/dev/null 2>&1; then
@@ -49,7 +47,11 @@ heroku PATCH "/apps/$APP/config-vars" '{"FACILE_ENV":"production"}' >/dev/null
 # 3. Le slug : ./app/bin/facile et les fichiers de l'application.
 mkdir -p "$WORK/app/bin"
 cp "$FACILE" "$WORK/app/bin/facile"
-(cd "$HERE" && tar -cf - ./*.ry public) | tar -xf - -C "$WORK/app"
+(cd "$HERE" && tar -cf - ./*.ry public scripts) | tar -xf - -C "$WORK/app"
+# Le PDF et les images d'aperçu, refaits à partir de donnees.ry (avec Chrome),
+# dans la copie envoyée : le dépôt n'est pas modifié.
+FACILE="$FACILE" "$WORK/app/scripts/generer.sh"
+rm -rf "$WORK/app/scripts"
 tar -czf "$WORK/slug.tgz" -C "$WORK" ./app
 echo "-----> Slug : $(du -h "$WORK/slug.tgz" | cut -f1)"
 
