@@ -60,6 +60,7 @@ app("Maxime Lestage — CV")
       "/en"
       "/static/css/fonts.css"
       "/static/css/cv.css"
+      "/static/css/animations.css"
       "/static/js/cv.js"
       "/static/img/profile.jpg"
       "/static/img/favicon.png"

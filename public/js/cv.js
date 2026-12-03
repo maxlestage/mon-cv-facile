@@ -4,7 +4,36 @@
 (function () {
   "use strict";
 
+  window.__cvAnim = true;
   var STORAGE_KEY = "cv-locale";
+  var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var EASE = "cubic-bezier(0.2, 0.7, 0.2, 1)";
+
+  // Ouvre ou ferme un panneau en animant sa hauteur (instantané sans animation).
+  function slide(el, open, done) {
+    if (calm || !el.animate) {
+      el.hidden = !open;
+      if (done) done();
+      return;
+    }
+    if (el._anim) el._anim.cancel();
+    el.hidden = false;
+    var h = el.scrollHeight;
+    var pb = getComputedStyle(el).paddingBottom;
+    var shut = { height: "0px", paddingBottom: "0px", opacity: 0 };
+    var full = { height: h + "px", paddingBottom: pb, opacity: 1 };
+    el.style.overflow = "hidden";
+    var a = el.animate(open ? [shut, full] : [full, shut],
+      { duration: open ? 420 : 300, easing: EASE }
+    );
+    el._anim = a;
+    a.onfinish = function () {
+      el._anim = null;
+      el.style.overflow = "";
+      if (!open) el.hidden = true;
+      if (done) done();
+    };
+  }
   var SCROLL_KEY = "cv-scroll";
 
   function store(key, value, session) {
@@ -44,6 +73,17 @@
   function setMenu(open) {
     if (!trigger || !panel) return;
     panel.hidden = !open;
+    if (open && !calm && panel.animate) {
+      panel.animate(
+        [{ opacity: 0, transform: "translate(-50%, -8px) scale(0.98)" }, { opacity: 1, transform: "translate(-50%, 0) scale(1)" }],
+        { duration: 260, easing: EASE }
+      );
+      panel.querySelectorAll(".menu-list li").forEach(function (li, i) {
+        li.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], {
+          duration: 320, delay: 40 + i * 35, easing: EASE, fill: "backwards"
+        });
+      });
+    }
     trigger.setAttribute("aria-expanded", open ? "true" : "false");
     trigger.textContent = trigger.getAttribute(open ? "data-open" : "data-closed");
     if (open) {
@@ -77,7 +117,7 @@
     row.addEventListener("click", function () {
       var open = row.getAttribute("aria-expanded") !== "true";
       row.setAttribute("aria-expanded", open ? "true" : "false");
-      if (target) target.hidden = !open;
+      if (target) slide(target, open);
       if (exp) exp.classList.toggle("is-open", open);
       if (toggle) toggle.textContent = row.getAttribute(open ? "data-less" : "data-more");
     });
@@ -110,6 +150,53 @@
       );
       sections.forEach(function (el) { observer.observe(el); });
     }
+  }
+
+  // Apparition des blocs au défilement ---------------------------------
+  var groups = [
+    ".section > h2", ".brief-note p", ".meta-grid li", ".exp", ".skill-row",
+    ".strength", ".other-list li", ".contact-list li", ".footer"
+  ];
+  var revealed = [];
+  groups.forEach(function (sel) {
+    document.querySelectorAll(sel).forEach(function (el) {
+      el.classList.add("reveal");
+      revealed.push(el);
+    });
+  });
+  if (calm || !("IntersectionObserver" in window)) {
+    revealed.forEach(function (el) { el.classList.add("in"); });
+  } else {
+    var seen = new IntersectionObserver(
+      function (entries) {
+        // Ceux qui arrivent ensemble apparaissent l'un après l'autre.
+        entries
+          .filter(function (e) { return e.isIntersecting; })
+          .forEach(function (e, n) {
+            e.target.style.setProperty("--i", Math.min(n, 8));
+            e.target.classList.add("in");
+            seen.unobserve(e.target);
+          });
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+    );
+    revealed.forEach(function (el) { seen.observe(el); });
+  }
+
+  // Barre de lecture ------------------------------------------------------
+  var bar = document.querySelector(".reading-progress");
+  if (bar) {
+    var ticking = false;
+    var update = function () {
+      ticking = false;
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.transform = "scaleX(" + (max > 0 ? Math.min(1, window.scrollY / max) : 0) + ")";
+    };
+    window.addEventListener("scroll", function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener("resize", update);
+    update();
   }
 
   // Télécharger le CV : la version imprimable du navigateur ---------------

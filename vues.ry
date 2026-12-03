@@ -53,6 +53,7 @@ fn nav_bar(lang) = header({class: "topbar no-print"} [
       "data-closed": t(ui.menu lang)
     } t(ui.menu lang))
   ])
+  div({class: "reading-progress" "aria-hidden": "true"})
   nav({id: "menu-panel" class: "menu-panel" "aria-label": t(ui.nav lang) hidden: true} [
     ul({class: "menu-list"} enumerate(menu_items).map { |[i [id libelle]]|
       li(a({href: "#{id}" "data-section": id} [
@@ -195,6 +196,10 @@ fn json_ld(lang) = {
 ## du navigateur : un visiteur anglophone arrive sur /en, comme avant.
 choix_langue = "<script>(function()\{try\{if(location.pathname!==\"/\")return;var l=localStorage.getItem(\"cv-locale\");if(l===\"fr\")return;if(l===\"en\"||(!l&&(navigator.language||\"\").indexOf(\"en\")===0))location.replace(\"/en\"+location.hash);}catch(e)\{}})();</script>"
 
+## Les animations attendent le script (public/js/cv.js) : s'il ne vient pas,
+## la page reste entièrement visible, sans elles.
+anim_init = "<script>document.documentElement.classList.add(\"anim\");setTimeout(function()\{if(!window.__cvAnim)document.documentElement.classList.remove(\"anim\")},2500);</script>"
+
 ## Tout le CV dans une langue.
 fn cv_page(lang) = page({
   lang: lang
@@ -210,7 +215,7 @@ fn cv_page(lang) = page({
   theme_color: "#1a1815"
   alternates: {fr: "/" en: "/en" "x-default": "/"}
   base_css: false
-  css: ["/static/css/fonts.css" "/static/css/cv.css"]
+  css: ["/static/css/fonts.css" "/static/css/cv.css" "/static/css/animations.css"]
   js: ["/static/js/cv.js"]
   head: [
     raw("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, viewport-fit=cover\">")
@@ -218,6 +223,7 @@ fn cv_page(lang) = page({
     raw("<link rel=\"preload\" href=\"/static/fonts/eb-garamond-normal-latin.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>")
     raw("<meta name=\"apple-mobile-web-app-status-bar-style\" content=\"default\">")
     raw(choix_langue)
+    raw(anim_init)
   ]
 } [
   a({href: "#content" class: "skip-link"} t(ui.skip_to_content lang))
