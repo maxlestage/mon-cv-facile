@@ -47,7 +47,7 @@ heroku PATCH "/apps/$APP/config-vars" '{"FACILE_ENV":"production"}' >/dev/null
 # 3. Le slug : ./app/bin/facile et les fichiers de l'application.
 mkdir -p "$WORK/app/bin"
 cp "$FACILE" "$WORK/app/bin/facile"
-(cd "$HERE" && tar -cf - ./*.ry public scripts) | tar -xf - -C "$WORK/app"
+(cd "$HERE" && tar -cf - ./*.ry client public scripts) | tar -xf - -C "$WORK/app"
 # Le PDF et les images d'aperçu, refaits à partir de donnees.ry (avec Chrome),
 # dans la copie envoyée : le dépôt n'est pas modifié.
 FACILE="$FACILE" "$WORK/app/scripts/generer.sh"

@@ -1,7 +1,10 @@
 # mon-cv-facile
 
-Le CV de Maxime Lestage (FR / EN), écrit en **Rythme** avec le framework web
-**Facile**, et installable comme une application (**PWA**, hors ligne compris).
+Le CV de Maxime Lestage (FR / EN), écrit **entièrement en Rythme** avec le
+framework web **Facile**, et installable comme une application (**PWA**, hors
+ligne compris). Pas une ligne de JavaScript : le serveur rend les pages en
+Rythme, et les parties interactives sont des **îlots** Rythme compilés en
+WebAssembly.
 
 En ligne : https://cv-lestage-facile-655f1c8087f8.herokuapp.com/ (anglais : `/en`)
 
@@ -12,12 +15,13 @@ En ligne : https://cv-lestage-facile-655f1c8087f8.herokuapp.com/ (anglais : `/en
 | `donnees.ry` | **tout le contenu du CV** (chaque texte en `{fr: "..." en: "..."}`) : le seul fichier à modifier |
 | `vues.ry` | la page, rendue par le serveur |
 | `pdf.ry` | la mise en page A4 du PDF (`/cv-pdf`, `/en/cv-pdf`) et l'image d'aperçu des liens (`/og`) |
-| `app.ry` | les routes (`/` en français, `/en` en anglais), la PWA, la sécurité |
+| `app.ry` | les routes (`/` en français, `/en` en anglais, le choix de la langue), la PWA, la sécurité |
+| `client/menu.ry` | îlot : le menu du haut (ouverture, Échap, focus, langue) |
+| `client/depliable.ry` | îlot : une expérience ou une formation qui se déplie |
 | `public/css/` | les feuilles de style (site, PDF) et les polices (EB Garamond, servies par le site) |
 | `public/cv/` | le CV en PDF, en français et en anglais (faits par `scripts/generer.sh`) |
 | `scripts/generer.sh` | refait le PDF et les images d'aperçu à partir de `donnees.ry`, avec Chrome |
-| `public/js/cv.js` | menu, lignes dépliables, section active, choix de la langue, animations |
-| `public/css/animations.css` | les animations : arrivée, apparitions au défilement, soulignés qui se peignent, barre de lecture, fondu FR ↔ EN (coupées pour « réduire les animations », à l'impression et sans JavaScript) |
+| `public/css/animations.css` | les animations, en CSS menées par le défilement : arrivée, apparitions, soulignés qui se peignent, barre de lecture, section active du menu, fondu FR ↔ EN (coupées pour « réduire les animations » et à l'impression) |
 | `public/img/` | photo, favicon et icônes de l'application |
 | `tests/app_test.ry` | les tests |
 | `deploy-heroku.sh` | le déploiement sur Heroku |
@@ -31,6 +35,12 @@ facile dev      # http://localhost:3000, rechargé à chaque modification
 facile check    # vérifie tout sans rien lancer
 facile test     # les tests
 ```
+
+## La langue
+
+`/` est en français, `/en` en anglais. Le choix fait dans le menu est gardé
+un an (cookie `cv-locale`) ; sans choix, un navigateur réglé en anglais
+arrive sur `/en`. Tout est décidé par le serveur, en Rythme (`app.ry`).
 
 ## Le PDF
 

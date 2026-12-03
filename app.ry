@@ -8,6 +8,24 @@ use vues
 use pdf
 
 fn _page(lang) = fn(req) = vues.cv_page(lang)
+
+## La langue de l'adresse de départ (/) : celle choisie dans le menu (un
+## cookie), sinon celle du navigateur. Un visiteur anglophone arrive sur /en.
+fn langue(req) = match req.cookie("cv-locale")
+  Some("en") -> "en"
+  Some("fr") -> "fr"
+  _ -> if starts_with(lower(unwrap_or(req.header("accept-language") "")) "en") then "en" else "fr"
+end
+
+fn accueil(req) = if langue(req) == "en"
+  then redirect("/en" 302) |> with_header("vary" "Accept-Language, Cookie")
+  else vues.cv_page("fr") |> with_header("vary" "Accept-Language, Cookie")
+
+## Le choix du menu FR / EN : gardé un an, puis la page dans cette langue.
+fn choisir(req) = match req.params.code
+  "en" -> redirect("/en" 303) |> with_cookie("cv-locale" "en" {max_age: 31536000})
+  _ -> redirect("/" 303) |> with_cookie("cv-locale" "fr" {max_age: 31536000})
+end
 fn _pdf(lang) = fn(req) = pdf.cv_pdf(lang)
 fn _og(lang) = fn(req) = pdf.og(lang)
 
@@ -23,7 +41,8 @@ end
 
 app("Maxime Lestage — CV")
   |> settings({lang: "fr" base_url: site})
-  |> on_get("/" _page("fr"))
+  |> on_get("/" accueil)
+  |> on_get("/langue/:code" choisir)
   |> on_get("/en" _page("en"))
   # La mise en page A4 du PDF, et l'image des aperçus de partage (scripts/generer.sh).
   |> on_get("/cv-pdf" _pdf("fr"))
@@ -61,7 +80,6 @@ app("Maxime Lestage — CV")
       "/static/css/fonts.css"
       "/static/css/cv.css"
       "/static/css/animations.css"
-      "/static/js/cv.js"
       "/static/img/profile.jpg"
       "/static/img/favicon.png"
       "/static/img/apple-touch-icon.png"

@@ -1,9 +1,12 @@
 # La page du CV, rendue par le serveur dans une langue (fr ou en).
-# Le balisage et les classes sont ceux de la version React : la même feuille
-# de style (public/css/cv.css) les habille ; public/js/cv.js fait le menu, les
-# lignes dépliables, la section active, l'impression et le choix de la langue.
+# Tout est en Rythme : le serveur rend la page, et les deux îlots de client/
+# (le menu, les lignes dépliables) vivent dans le navigateur, compilés en
+# WebAssembly. Les animations sont dans la feuille de style
+# (public/css/animations.css), menées par le défilement : aucun JavaScript.
 
 use donnees
+use client/menu
+use client/depliable
 
 cv = donnees.cv
 ui = donnees.ui
@@ -29,58 +32,33 @@ menu_items = [
   ["contact" ui.contact]
 ]
 
-fn _lang_switch(lang) = div({class: "lang-switch" role: "group" "aria-label": "Language / Langue"} [
-  ["fr" "en"].map { |code|
-    button({
-      type: "button"
-      class: if code == lang then "lang-btn active" else "lang-btn"
-      "aria-pressed": if code == lang then "true" else "false"
-      "data-lang": code
-      "data-href": lien(code)
-    } upper(code))
-  }
-])
-
+## La barre du haut : le menu est un îlot (client/menu.ry), la barre de
+## lecture suit le défilement par la feuille de style.
 fn nav_bar(lang) = header({class: "topbar no-print"} [
-  div({class: "topbar-inner"} [
-    a({href: "#top" class: "topbar-mark" "aria-label": cv.name} upper(unwrap_or(first(trim(cv.name)) "·")))
-    button({
-      type: "button"
-      class: "topbar-menu"
-      "aria-expanded": "false"
-      "aria-controls": "menu-panel"
-      "data-open": t(ui.menu_close lang)
-      "data-closed": t(ui.menu lang)
-    } t(ui.menu lang))
-  ])
+  island(menu.component {
+    lang: lang
+    nom: cv.name
+    marque: upper(unwrap_or(first(trim(cv.name)) "·"))
+    menu: t(ui.menu lang)
+    fermer: t(ui.menu_close lang)
+    label: t(ui.nav lang)
+    sections: menu_items.map { |[ancre libelle]| [ancre t(libelle lang)] }
+  })
   div({class: "reading-progress" "aria-hidden": "true"})
-  nav({id: "menu-panel" class: "menu-panel" "aria-label": t(ui.nav lang) hidden: true} [
-    ul({class: "menu-list"} enumerate(menu_items).map { |[i [id libelle]]|
-      li(a({href: "#{id}" "data-section": id} [
-        span(t(libelle lang))
-        span({class: "menu-num"} pad_left(text(i + 1) 2 "0"))
-      ]))
-    })
-    div({class: "menu-foot"} _lang_switch(lang))
-  ])
 ])
 
-## Une ligne éditoriale qui se déplie au clic (toute la ligne est cliquable).
-## Le panneau reste dans la page : l'impression le montre toujours.
-fn expandable(lang id titre contenu) = article({class: "exp"} [
-  button({
-    type: "button"
-    class: "exp-row"
-    "aria-expanded": "false"
-    "aria-controls": id
-    "data-more": t(ui.more lang)
-    "data-less": t(ui.less lang)
-  } [
-    h3({class: "exp-title"} titre)
-    span({class: "exp-toggle" "aria-hidden": "true"} t(ui.more lang))
-  ])
-  div({class: "exp-panel" id: id hidden: true} contenu)
-])
+## Une ligne qui se déplie au clic : un îlot (client/depliable.ry).
+fn expandable(lang id titre role details points stack) = island(depliable.component {
+  id: id
+  titre: titre
+  plus: t(ui.more lang)
+  moins: t(ui.less lang)
+  role: role
+  details: details
+  points: points
+  stack: stack
+  stack_label: t(ui.stack lang)
+})
 
 fn _hero(lang) = section({class: "hero" id: "top"} [
   figure({class: "hero-portrait"} img({src: cv.photo alt: cv.name}))
@@ -107,21 +85,14 @@ fn _en_bref(lang) = section({class: "section" id: "about" "aria-label": t(ui.bri
 fn _experiences(lang) = section({class: "section" id: "experience" "aria-label": t(ui.sections.experience lang)} [
   h2(t(ui.sections.experience lang))
   enumerate(cv.experiences).map { |[i e]|
-    expandable(lang "exp-{i}" e.company [
-      p({class: "role-line"} [em(t(e.role lang)) " · " t(e.period lang) " · " t(e.location lang)])
-      ul({class: "highlights"} e.highlights.map { |h| li(t(h lang)) })
-      p({class: "stack-line"} [span({class: "meta-label"} t(ui.stack lang)) " " e.stack.join(" · ")])
-    ])
+    expandable(lang "exp-{i}" e.company t(e.role lang) " · {t(e.period lang)} · {t(e.location lang)}" e.highlights.map { |h| t(h lang) } e.stack)
   }
 ])
 
 fn _formation(lang) = section({class: "section" id: "formation" "aria-label": t(ui.sections.education lang)} [
   h2(t(ui.sections.education lang))
   enumerate(cv.education).map { |[i f]|
-    expandable(lang "edu-{i}" f.school [
-      p({class: "role-line"} [em(t(f.degree lang)) " · " t(f.period lang)])
-      ul({class: "highlights"} f.details.map { |d| li(t(d lang)) })
-    ])
+    expandable(lang "edu-{i}" f.school t(f.degree lang) " · {t(f.period lang)}" f.details.map { |d| t(d lang) } [])
   }
 ])
 
@@ -192,14 +163,6 @@ fn json_ld(lang) = {
   }
 }
 
-## À l'adresse de départ (/), la langue choisie la dernière fois, sinon celle
-## du navigateur : un visiteur anglophone arrive sur /en, comme avant.
-choix_langue = "<script>(function()\{try\{if(location.pathname!==\"/\")return;var l=localStorage.getItem(\"cv-locale\");if(l===\"fr\")return;if(l===\"en\"||(!l&&(navigator.language||\"\").indexOf(\"en\")===0))location.replace(\"/en\"+location.hash);}catch(e)\{}})();</script>"
-
-## Les animations attendent le script (public/js/cv.js) : s'il ne vient pas,
-## la page reste entièrement visible, sans elles.
-anim_init = "<script>document.documentElement.classList.add(\"anim\");setTimeout(function()\{if(!window.__cvAnim)document.documentElement.classList.remove(\"anim\")},2500);</script>"
-
 ## Tout le CV dans une langue.
 fn cv_page(lang) = page({
   lang: lang
@@ -216,14 +179,11 @@ fn cv_page(lang) = page({
   alternates: {fr: "/" en: "/en" "x-default": "/"}
   base_css: false
   css: ["/static/css/fonts.css" "/static/css/cv.css" "/static/css/animations.css"]
-  js: ["/static/js/cv.js"]
   head: [
     raw("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, viewport-fit=cover\">")
     raw("<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/static/img/apple-touch-icon.png\">")
     raw("<link rel=\"preload\" href=\"/static/fonts/eb-garamond-normal-latin.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>")
     raw("<meta name=\"apple-mobile-web-app-status-bar-style\" content=\"default\">")
-    raw(choix_langue)
-    raw(anim_init)
   ]
 } [
   a({href: "#content" class: "skip-link"} t(ui.skip_to_content lang))

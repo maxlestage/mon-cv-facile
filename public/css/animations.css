@@ -1,7 +1,9 @@
-/* Les animations du CV, à l'écran seulement : rien à l'impression ni dans le
-   PDF, et rien pour les visiteurs qui demandent moins de mouvement.
-   Les éléments ne sont cachés qu'une fois le script prêt (classe `anim` sur
-   <html>) : sans JavaScript, tout reste visible. */
+/* Les animations du CV : uniquement de la feuille de style, menées par le
+   chargement et par le défilement (scroll-driven animations). Aucun script :
+   le menu et les lignes dépliables sont des îlots Rythme (client/).
+   Rien à l'impression, ni pour les visiteurs qui demandent moins de
+   mouvement ; un navigateur qui ne connaît pas ces animations montre la page
+   telle quelle. */
 
 /* Passage FR ↔ EN : un fondu entre les deux pages (View Transitions). */
 @view-transition {
@@ -30,59 +32,41 @@
   }
 
   /* Arrivée : la photo se dévoile, le texte monte. ----------------- */
-  .anim .hero-portrait img {
-    animation: cv-portrait 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  }
-  .anim .hero-portrait {
+  .hero-portrait {
     animation: cv-fade 1.1s ease-out both;
   }
-  .anim .hero-intro > * {
+  .hero-portrait img {
+    animation: cv-portrait 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .hero-intro > * {
     animation: cv-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
-  .anim .hero-intro > :nth-child(1) {
+  .hero-intro > :nth-child(1) {
     animation-delay: 0.25s;
   }
-  .anim .hero-intro > :nth-child(2) {
+  .hero-intro > :nth-child(2) {
     animation-delay: 0.42s;
   }
-  .anim .topbar-mark,
-  .anim .topbar-menu {
+  .topbar-inner {
     animation: cv-fade 0.8s ease-out both;
   }
-  .anim .bottom-ctas {
+  .bottom-ctas {
     animation: cv-ctas 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.7s both;
   }
 
-  /* Apparition au défilement. -------------------------------------- */
-  .anim .reveal {
-    opacity: 0;
-    transform: translateY(18px);
-    transition:
-      opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
-      transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
-    transition-delay: calc(var(--i, 0) * 70ms);
+  /* Le menu s'ouvre en glissant, ses lignes arrivent l'une après l'autre. */
+  .menu-panel.is-open {
+    animation: cv-menu 0.26s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
-  .anim .reveal.in {
-    opacity: 1;
-    transform: none;
+  .menu-panel.is-open .menu-list li {
+    animation: cv-rise-small 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
-
-  /* Le lavis d'aquarelle sous les titres se peint de gauche à droite. */
-  .anim .section > h2::after,
-  .anim .exp-title::after,
-  .anim .strength h3::after {
-    transform: rotate(-0.7deg) scaleX(0);
-    transform-origin: 0 50%;
-    transition: transform 1.1s cubic-bezier(0.25, 0.8, 0.25, 1);
-    transition-delay: calc(var(--i, 0) * 70ms + 0.25s);
-  }
-  .anim .in.section > h2::after,
-  .anim .section > h2.in::after,
-  .anim .in .exp-title::after,
-  .anim .in.strength h3::after,
-  .anim .in h3::after {
-    transform: rotate(-0.7deg) scaleX(1);
-  }
+  .menu-panel.is-open .menu-list li:nth-child(2) { animation-delay: 35ms; }
+  .menu-panel.is-open .menu-list li:nth-child(3) { animation-delay: 70ms; }
+  .menu-panel.is-open .menu-list li:nth-child(4) { animation-delay: 105ms; }
+  .menu-panel.is-open .menu-list li:nth-child(5) { animation-delay: 140ms; }
+  .menu-panel.is-open .menu-list li:nth-child(6) { animation-delay: 175ms; }
+  .menu-panel.is-open .menu-list li:nth-child(7) { animation-delay: 210ms; }
 
   /* Petits retours au survol. -------------------------------------- */
   .cta {
@@ -123,6 +107,71 @@
   }
 }
 
+/* Au défilement : là où le navigateur sait lier une animation au défilement
+   (Chrome, Edge, Safari 26 et suivants). */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    /* La barre de lecture suit la page. */
+    .reading-progress {
+      animation: cv-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    /* Les blocs apparaissent en entrant dans l'écran. */
+    .section > h2,
+    .brief-note p,
+    .meta-grid li,
+    .exp,
+    .skill-row,
+    .strength,
+    .other-list li,
+    .contact-list li,
+    .footer {
+      animation: cv-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 75%;
+    }
+
+    /* Le lavis d'aquarelle sous les titres se peint de gauche à droite. */
+    .section > h2::after,
+    .exp-title::after,
+    .strength h3::after {
+      transform-origin: 0 50%;
+      animation: cv-wash linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 20%;
+    }
+
+    /* La section que l'on lit est en italique dans le menu. */
+    body {
+      timeline-scope: --about, --experience, --formation, --competences, --atouts, --autres, --contact;
+    }
+    #about { view-timeline-name: --about; }
+    #experience { view-timeline-name: --experience; }
+    #formation { view-timeline-name: --formation; }
+    #competences { view-timeline-name: --competences; }
+    #atouts { view-timeline-name: --atouts; }
+    #autres { view-timeline-name: --autres; }
+    #contact { view-timeline-name: --contact; }
+    /* La section que l'on lit est celle qui passe à 35 % de la hauteur de
+       l'écran : de son haut arrivé là à son bas parti de là. */
+    .section[id] {
+      view-timeline-axis: block;
+    }
+    .menu-list a[data-section] {
+      animation: cv-current linear none;
+      animation-range: cover 65vh cover calc(100% - 35vh);
+    }
+    .menu-list a[data-section="about"] { animation-timeline: --about; }
+    .menu-list a[data-section="experience"] { animation-timeline: --experience; }
+    .menu-list a[data-section="formation"] { animation-timeline: --formation; }
+    .menu-list a[data-section="competences"] { animation-timeline: --competences; }
+    .menu-list a[data-section="atouts"] { animation-timeline: --atouts; }
+    .menu-list a[data-section="autres"] { animation-timeline: --autres; }
+    .menu-list a[data-section="contact"] { animation-timeline: --contact; }
+  }
+}
+
 @keyframes cv-fade {
   from {
     opacity: 0;
@@ -132,6 +181,12 @@
   from {
     opacity: 0;
     transform: translateY(16px);
+  }
+}
+@keyframes cv-rise-small {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
   }
 }
 @keyframes cv-portrait {
@@ -145,6 +200,37 @@
   from {
     opacity: 0;
     transform: translate(-50%, 24px);
+  }
+}
+@keyframes cv-menu {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px) scale(0.98);
+  }
+}
+@keyframes cv-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes cv-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes cv-wash {
+  from {
+    transform: rotate(-0.7deg) scaleX(0);
+  }
+  to {
+    transform: rotate(-0.7deg) scaleX(1);
+  }
+}
+@keyframes cv-current {
+  from,
+  to {
+    font-style: italic;
   }
 }
 

@@ -24,7 +24,6 @@ end
 
 test "les fichiers statiques sont servis"
   assert_eq(client.get("/static/css/cv.css").status 200)
-  assert_eq(client.get("/static/js/cv.js").status 200)
   assert_eq(client.get("/static/img/profile.jpg").status 200)
 end
 
@@ -72,4 +71,36 @@ end
 test "robots.txt et sitemap.xml"
   assert(client.get("/robots.txt").body.contains("Sitemap:") "robots.txt annonce le plan")
   assert(client.get("/sitemap.xml").body.contains("<urlset") "le plan du site")
+end
+
+test "le menu et les lignes dépliables sont des îlots Rythme, sans JavaScript à nous"
+  r = client.get("/")
+  assert(r.body.contains("data-component=\"menu\"") "le menu est un îlot")
+  assert(r.body.contains("data-component=\"depliable\"") "les lignes dépliables sont des îlots")
+  assert(not r.body.contains("/static/js/") "aucun script à nous")
+  assert_eq(client.get("/_facile/client/menu.ry").status 200)
+  assert_eq(client.get("/_facile/client/depliable.ry").status 200)
+end
+
+test "un navigateur anglais arrive sur /en, un français reste sur /"
+  en = client.get("/" {headers: {"accept-language": "en-US,en;q=0.9"}})
+  assert_eq(en.status 302)
+  assert_eq(en.headers.location "/en")
+  assert_eq(client.get("/" {headers: {"accept-language": "fr-FR,fr;q=0.9"}}).status 200)
+end
+
+test "le choix du menu est gardé"
+  r = client.get("/langue/en")
+  assert_eq(r.status 303)
+  assert_eq(r.headers.location "/en")
+  assert_eq(client.get("/" {headers: {"accept-language": "fr-FR"}}).status 302)
+  client.get("/langue/fr")
+  assert_eq(client.get("/" {headers: {"accept-language": "en-US"}}).status 200)
+end
+
+test "les liens du menu mènent aux sections de la page"
+  r = client.get("/")
+  ["about" "experience" "formation" "competences" "atouts" "autres" "contact"].each { |id|
+    assert(r.body.contains("href=\"#{"#"}{id}\"") "le lien vers #{id}")
+  }
 end

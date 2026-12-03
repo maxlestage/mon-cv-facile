@@ -1,0 +1,65 @@
+# Le menu du haut : la marque, le bouton Menu / Fermer et le panneau des
+# sections, avec le choix de la langue. Un îlot : Rythme, dans le navigateur.
+
+type Message = Basculer | Fermer | Touche(touche)
+
+fn init(props) = {..props ouvert: false}
+
+fn update(etat message) = match message
+  # À l'ouverture, le focus va sur la première section du menu.
+  Basculer -> if etat.ouvert
+    then {..etat ouvert: false}
+    else with_effects({..etat ouvert: true} [focus("#menu-premier")])
+  Fermer -> {..etat ouvert: false}
+  # Échap ferme le menu et rend le focus au bouton.
+  Touche(touche) -> if touche == "Escape" and etat.ouvert
+    then with_effects({..etat ouvert: false} [focus("#menu-bouton")])
+    else etat
+end
+
+fn _numero(i) = if i < 9 then "0{i + 1}" else "{i + 1}"
+
+fn _langue(etat code) = a({
+  class: if code == etat.lang then "lang-btn active" else "lang-btn"
+  href: "/langue/{code}"
+  hreflang: code
+  lang: code
+  rel: "external"
+  "aria-current": if code == etat.lang then "true" else ()
+} upper(code))
+
+fn view(etat) = div({class: "menu-island"} [
+  div({class: "topbar-inner"} [
+    a({href: "#top" class: "topbar-mark" "aria-label": etat.nom} etat.marque)
+    button({
+      id: "menu-bouton"
+      type: "button"
+      class: "topbar-menu"
+      "aria-expanded": if etat.ouvert then "true" else "false"
+      "aria-controls": "menu-panel"
+      on_click: Basculer
+    } if etat.ouvert then etat.fermer else etat.menu)
+  ])
+  nav({
+    id: "menu-panel"
+    class: if etat.ouvert then "menu-panel is-open" else "menu-panel"
+    "aria-label": etat.label
+    hidden: not etat.ouvert
+    on_keydown: Touche
+  } [
+    ul({class: "menu-list"} enumerate(etat.sections).map { |[i [ancre libelle]]|
+      li(a({
+        id: if i == 0 then "menu-premier" else ()
+        href: "#" + ancre
+        "data-section": ancre
+        on_click: Fermer
+      } [span(libelle) span({class: "menu-num"} _numero(i))]))
+    })
+    div({class: "menu-foot"} div({class: "lang-switch" role: "group" "aria-label": "Language / Langue"} [
+      _langue(etat "fr")
+      _langue(etat "en")
+    ]))
+  ])
+])
+
+component = {name: "menu" init update view}

@@ -1,0 +1,34 @@
+# Une ligne éditoriale qui se déplie au clic : une expérience ou une formation.
+# Un îlot : Rythme, dans le navigateur. Le panneau reste dans la page (fermé,
+# il est inerte) : la feuille de style anime son ouverture, l'impression le
+# montre toujours.
+
+type Message = Basculer
+
+fn init(props) = {..props ouvert: false}
+
+fn update(etat message) = match message
+  Basculer -> {..etat ouvert: not etat.ouvert}
+end
+
+fn view(etat) = article({class: if etat.ouvert then "exp is-open" else "exp"} [
+  button({
+    type: "button"
+    class: "exp-row"
+    "aria-expanded": if etat.ouvert then "true" else "false"
+    "aria-controls": etat.id
+    on_click: Basculer
+  } [
+    h3({class: "exp-title"} etat.titre)
+    span({class: "exp-toggle" "aria-hidden": "true"} if etat.ouvert then etat.moins else etat.plus)
+  ])
+  div({class: "exp-panel" id: etat.id inert: not etat.ouvert "aria-hidden": if etat.ouvert then "false" else "true"} [
+    div({class: "exp-panel-inner"} [
+      p({class: "role-line"} [em(etat.role) etat.details])
+      ul({class: "highlights"} etat.points.map { |x| li(x) })
+      if etat.stack == [] then () else p({class: "stack-line"} [span({class: "meta-label"} etat.stack_label) " " etat.stack.join(" · ")])
+    ])
+  ])
+])
+
+component = {name: "depliable" init update view}

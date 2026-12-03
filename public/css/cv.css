@@ -376,7 +376,8 @@ em {
 .exp {
   border-bottom: 1px solid var(--line-soft);
 }
-.exp:first-of-type {
+/* Chaque ligne est un îlot : seule la première de la section a un filet en haut. */
+.section > facile-island:first-of-type .exp {
   border-top: 1px solid var(--line-soft);
 }
 .exp-row {
@@ -419,11 +420,36 @@ em {
 .exp.is-open .exp-toggle {
   color: var(--ink);
 }
+/* Le panneau reste dans la page : fermé, il n'a pas de hauteur ; ouvert, il
+   prend la sienne en glissant (grid-template-rows de 0fr à 1fr). */
 .exp-panel {
-  padding-bottom: clamp(1rem, 3vw, 1.5rem);
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.35s ease;
 }
-.exp-panel[hidden] {
-  display: none;
+.exp.is-open .exp-panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.exp-panel-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+.exp-panel-inner > :last-child {
+  margin-bottom: clamp(1rem, 3vw, 1.5rem);
+}
+@media (prefers-reduced-motion: reduce) {
+  .exp-panel {
+    transition: none;
+  }
+}
+
+/* Les îlots de Rythme (menu, lignes dépliables) sont des blocs. */
+facile-island {
+  display: block;
 }
 .role-line {
   font-family: var(--serif);
@@ -790,7 +816,14 @@ em {
   .exp-panel,
   .exp-panel[hidden] {
     display: block !important;
+    opacity: 1 !important;
     padding: 0 0 1.4mm;
+  }
+  .exp-panel-inner {
+    overflow: visible;
+  }
+  .exp-panel-inner > :last-child {
+    margin-bottom: 0;
   }
   .role-line {
     font-size: 7.4pt;
