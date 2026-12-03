@@ -31,7 +31,7 @@ cv = {
     {label: {fr: "Téléphone" en: "Phone"} value: "06 78 78 67 73" href: "tel:+33678786773"}
     {label: {fr: "GitHub" en: "GitHub"} value: "github.com/maxlestage" href: "https://github.com/maxlestage"}
     {label: {fr: "LinkedIn" en: "LinkedIn"} value: "linkedin.com/in/max-lestage" href: "https://www.linkedin.com/in/max-lestage"}
-    {label: {fr: "CV en ligne" en: "Online CV"} value: "cv-lestage.herokuapp.com" href: "https://cv-lestage-34d2c9ae1cb0.herokuapp.com/#about"}
+    {label: {fr: "CV en ligne" en: "Online CV"} value: "cv-lestage-facile.herokuapp.com" href: "https://cv-lestage-facile-655f1c8087f8.herokuapp.com"}
     {label: {fr: "Localisation" en: "Location"} value: "Bordeaux, France" href: ()}
     {label: {fr: "Permis" en: "Driving licence"} value: "B" href: ()}
   ]
