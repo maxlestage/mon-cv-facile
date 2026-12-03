@@ -1,0 +1,47 @@
+# Les tests du CV : `facile test facile` les lance contre l'application, en mémoire.
+
+test "la page française répond"
+  r = client.get("/")
+  assert_eq(r.status 200)
+  assert(r.body.contains("<html lang=\"fr\">") "la page est en français")
+  assert(r.body.contains("Expérience professionnelle") "la section des expériences est là")
+  assert(r.body.contains("Orange S.A") "la première expérience est là")
+end
+
+test "la page anglaise répond"
+  r = client.get("/en")
+  assert_eq(r.status 200)
+  assert(r.body.contains("<html lang=\"en\">") "la page est en anglais")
+  assert(r.body.contains("Professional experience") "les titres sont traduits")
+end
+
+test "chaque section du menu existe"
+  r = client.get("/")
+  ["about" "experience" "formation" "competences" "atouts" "autres" "contact"].each { |id|
+    assert(r.body.contains("id=\"{id}\"") "la section {id} existe")
+  }
+end
+
+test "les fichiers statiques sont servis"
+  assert_eq(client.get("/static/css/cv.css").status 200)
+  assert_eq(client.get("/static/js/cv.js").status 200)
+  assert_eq(client.get("/static/img/profile.jpg").status 200)
+end
+
+test "l'application est installable"
+  assert_eq(client.get("/manifest.webmanifest").status 200)
+  assert_eq(client.get("/health").json.status "ok")
+end
+
+test "le manifeste décrit l'application installable"
+  m = client.get("/manifest.webmanifest").json
+  assert_eq(m.display "standalone")
+  assert_eq(m.start_url "/")
+  assert(len(m.icons) >= 2 "le manifeste a ses icônes")
+end
+
+test "les polices sont servies par le site (hors ligne aussi)"
+  assert_eq(client.get("/static/css/fonts.css").status 200)
+  assert_eq(client.get("/static/fonts/eb-garamond-normal-latin.woff2").status 200)
+  assert(client.get("/sw.js").body.contains("/static/fonts/eb-garamond-italic-latin.woff2") "le service worker garde les polices")
+end

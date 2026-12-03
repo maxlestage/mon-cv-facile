@@ -1,1 +1,63 @@
 # mon-cv-facile
+
+Le CV de Maxime Lestage (FR / EN), écrit en **Rythme** avec le framework web
+**Facile**, et installable comme une application (**PWA**, hors ligne compris).
+
+En ligne : https://cv-lestage-facile-655f1c8087f8.herokuapp.com/ (anglais : `/en`)
+
+## Fichiers
+
+| Fichier | Rôle |
+| --- | --- |
+| `donnees.ry` | **tout le contenu du CV** (chaque texte en `{fr: "..." en: "..."}`) : le seul fichier à modifier |
+| `vues.ry` | la page, rendue par le serveur |
+| `app.ry` | les routes (`/` en français, `/en` en anglais), la PWA, la sécurité |
+| `public/css/` | la feuille de style et les polices (EB Garamond, servies par le site) |
+| `public/js/cv.js` | menu, lignes dépliables, section active, impression, choix de la langue |
+| `public/img/` | photo, favicon et icônes de l'application |
+| `tests/app_test.ry` | les tests |
+| `deploy-heroku.sh` | le déploiement sur Heroku |
+
+## Démarrer
+
+```sh
+curl -fsSL https://pub-557c67d3ac8344c8a14acaf22f106562.r2.dev/install.sh | sh   # Rythme
+rythme install facile
+facile dev      # http://localhost:3000, rechargé à chaque modification
+facile check    # vérifie tout sans rien lancer
+facile test     # les tests
+```
+
+## Application installable (PWA)
+
+- **iPhone / iPad** : ouvrir le site dans Safari → Partager → *Sur l'écran d'accueil*.
+- **Android / ordinateur** : menu de Chrome ou Edge → *Installer l'application*.
+
+Le service worker garde les deux langues, la feuille de style, les polices,
+la photo et les icônes : le CV s'ouvre et s'affiche à l'identique sans réseau.
+Chaque nouvelle version remplace l'ancienne au lancement suivant.
+
+## Modifier depuis un téléphone
+
+1. Sur github.com, modifier un fichier (le crayon), puis *Create a new branch
+   for this commit*.
+2. **CI** vérifie et teste la branche ; si tout est vert, elle est **fusionnée
+   automatiquement dans `master`** (les branches `wip/...` sont testées mais
+   jamais fusionnées).
+3. **Deploy** met `master` en ligne sur Heroku.
+
+Réglage, une fois : *Settings → Secrets and variables → Actions* → secret
+`HEROKU_API_KEY` (Heroku : *Account settings → API Key*). Variable facultative
+`HEROKU_APP_NAME` (`cv-lestage-facile` par défaut).
+
+## Déployer à la main
+
+```sh
+HEROKU_API_KEY=... ./deploy-heroku.sh            # app cv-lestage-facile
+HEROKU_API_KEY=... ./deploy-heroku.sh autre-app  # ou une autre app
+```
+
+Le script vérifie et teste l'application, crée l'app Heroku si besoin (région
+`eu`, stack `heroku-24`), met le programme `facile` et l'application dans un
+slug, l'envoie par la Platform API et le publie : rien n'est compilé sur
+Heroku. Le dyno lance `bin/facile serve .`, qui lit `PORT`.

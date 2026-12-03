@@ -1,0 +1,205 @@
+# La page du CV, rendue par le serveur dans une langue (fr ou en).
+# Le balisage et les classes sont ceux de la version React : la même feuille
+# de style (public/css/cv.css) les habille ; public/js/cv.js fait le menu, les
+# lignes dépliables, la section active, l'impression et le choix de la langue.
+
+use donnees
+
+cv = donnees.cv
+ui = donnees.ui
+
+## L'année du pied de page, lue au démarrage.
+annee = today().year
+
+## Le texte d'une valeur bilingue {fr en}, dans la langue de la page.
+fn t(x lang) = if lang == "en" then x.en else x.fr
+
+## L'adresse de la page dans une langue.
+fn lien(lang) = if lang == "en" then "/en" else "/"
+
+## Les entrées du menu : [ancre libellé].
+menu_items = [
+  ["about" ui.brief]
+  ["experience" ui.sections.experience]
+  ["formation" ui.sections.education]
+  ["competences" ui.sections.skills]
+  ["atouts" ui.sections.strengths]
+  ["autres" ui.sections.other_experience]
+  ["contact" ui.contact]
+]
+
+fn _lang_switch(lang) = div({class: "lang-switch" role: "group" "aria-label": "Language / Langue"} [
+  ["fr" "en"].map { |code|
+    button({
+      type: "button"
+      class: if code == lang then "lang-btn active" else "lang-btn"
+      "aria-pressed": if code == lang then "true" else "false"
+      "data-lang": code
+      "data-href": lien(code)
+    } upper(code))
+  }
+])
+
+fn nav_bar(lang) = header({class: "topbar no-print"} [
+  div({class: "topbar-inner"} [
+    a({href: "#top" class: "topbar-mark" "aria-label": cv.name} upper(unwrap_or(first(trim(cv.name)) "·")))
+    button({
+      type: "button"
+      class: "topbar-menu"
+      "aria-expanded": "false"
+      "aria-controls": "menu-panel"
+      "data-open": t(ui.menu_close lang)
+      "data-closed": t(ui.menu lang)
+    } t(ui.menu lang))
+  ])
+  nav({id: "menu-panel" class: "menu-panel" "aria-label": t(ui.nav lang) hidden: true} [
+    ul({class: "menu-list"} enumerate(menu_items).map { |[i [id libelle]]|
+      li(a({href: "#{id}" "data-section": id} [
+        span(t(libelle lang))
+        span({class: "menu-num"} pad_left(text(i + 1) 2 "0"))
+      ]))
+    })
+    div({class: "menu-foot"} _lang_switch(lang))
+  ])
+])
+
+## Une ligne éditoriale qui se déplie au clic (toute la ligne est cliquable).
+## Le panneau reste dans la page : l'impression le montre toujours.
+fn expandable(lang id titre contenu) = article({class: "exp"} [
+  button({
+    type: "button"
+    class: "exp-row"
+    "aria-expanded": "false"
+    "aria-controls": id
+    "data-more": t(ui.more lang)
+    "data-less": t(ui.less lang)
+  } [
+    h3({class: "exp-title"} titre)
+    span({class: "exp-toggle" "aria-hidden": "true"} t(ui.more lang))
+  ])
+  div({class: "exp-panel" id: id hidden: true} contenu)
+])
+
+fn _hero(lang) = section({class: "hero" id: "top"} [
+  figure({class: "hero-portrait"} img({src: cv.photo alt: cv.name}))
+  div({class: "hero-intro"} [
+    p(t(cv.summary lang))
+    p({class: "hero-byline"} [em(cv.name) " — " t(cv.title lang)])
+  ])
+])
+
+fn _en_bref(lang) = section({class: "section" id: "about" "aria-label": t(ui.brief lang)} [
+  h2(t(ui.brief lang))
+  div({class: "brief-note"} cv.note.map { |n| p(t(n lang)) })
+  ul({class: "meta-grid"} [
+    cv.contacts.filter { |c| c.href == () }.map { |c|
+      li([span({class: "meta-label"} t(c.label lang)) span(c.value)])
+    }
+    li([
+      span({class: "meta-label"} t(ui.sections.languages lang))
+      span(cv.languages.map { |l| t(l.name lang) }.join(" · "))
+    ])
+  ])
+])
+
+fn _experiences(lang) = section({class: "section" id: "experience" "aria-label": t(ui.sections.experience lang)} [
+  h2(t(ui.sections.experience lang))
+  enumerate(cv.experiences).map { |[i e]|
+    expandable(lang "exp-{i}" e.company [
+      p({class: "role-line"} [em(t(e.role lang)) " · " t(e.period lang) " · " t(e.location lang)])
+      ul({class: "highlights"} e.highlights.map { |h| li(t(h lang)) })
+    ])
+  }
+])
+
+fn _formation(lang) = section({class: "section" id: "formation" "aria-label": t(ui.sections.education lang)} [
+  h2(t(ui.sections.education lang))
+  enumerate(cv.education).map { |[i f]|
+    expandable(lang "edu-{i}" f.school [
+      p({class: "role-line"} [em(t(f.degree lang)) " · " t(f.period lang)])
+      ul({class: "highlights"} f.details.map { |d| li(t(d lang)) })
+    ])
+  }
+])
+
+fn _ligne_competence(titre valeur) = div({class: "skill-row"} [dt(em(titre)) dd(valeur)])
+
+fn _competences(lang) = section({class: "section" id: "competences" "aria-label": t(ui.sections.skills lang)} [
+  h2(t(ui.sections.skills lang))
+  dl({class: "skill-list"} [
+    cv.skills.map { |g| _ligne_competence(t(g.category lang) g.items.join(" · ")) }
+    _ligne_competence(t(ui.sections.languages lang) cv.languages.map { |l| "{t(l.name lang)} ({lower(t(l.level lang))})" }.join(" · "))
+    _ligne_competence(t(ui.sections.interests lang) cv.interests.map { |x| t(x lang) }.join(" · "))
+  ])
+])
+
+fn _atouts(lang) = section({class: "section" id: "atouts" "aria-label": t(ui.sections.strengths lang)} [
+  h2(t(ui.sections.strengths lang))
+  div({class: "strengths"} cv.strengths.map { |s|
+    div({class: "strength"} [h3(em(t(s.name lang))) p(t(s.description lang))])
+  })
+])
+
+fn _autres(lang) = section({class: "section" id: "autres" "aria-label": t(ui.sections.other_experience lang)} [
+  h2(t(ui.sections.other_experience lang))
+  ul({class: "other-list"} cv.other_experiences.map { |e|
+    li([
+      span({class: "role-org"} [e.org " " span({class: "role-name"} ["— " em(t(e.role lang))])])
+      span({class: "period"} t(e.period lang))
+    ])
+  })
+])
+
+fn _contact(lang) = section({class: "section" id: "contact" "aria-label": t(ui.contact lang)} [
+  h2(t(ui.contact lang))
+  ul({class: "contact-list"} cv.contacts.map { |c|
+    li([
+      if c.href == () then span(c.value) else a({href: c.href target: "_blank" rel: "noreferrer"} c.value)
+      span({class: "contact-label"} t(c.label lang))
+    ])
+  })
+])
+
+fn _boutons(lang) = div({class: "bottom-ctas no-print" role: "group" "aria-label": t(ui.nav lang)} [
+  button({type: "button" class: "cta cta-light" "data-print": true} [t(ui.download_cv lang) " " span({"aria-hidden": "true"} "↓")])
+  a({class: "cta cta-dark" href: "#contact"} [t(ui.contact lang) " " span({"aria-hidden": "true"} "···")])
+])
+
+## À l'adresse de départ (/), la langue choisie la dernière fois, sinon celle
+## du navigateur : un visiteur anglophone arrive sur /en, comme avant.
+choix_langue = "<script>(function()\{try\{if(location.pathname!==\"/\")return;var l=localStorage.getItem(\"cv-locale\");if(l===\"fr\")return;if(l===\"en\"||(!l&&(navigator.language||\"\").indexOf(\"en\")===0))location.replace(\"/en\"+location.hash);}catch(e)\{}})();</script>"
+
+## Tout le CV dans une langue.
+fn cv_page(lang) = page({
+  lang: lang
+  title: "{cv.name} — CV"
+  description: t(ui.description lang)
+  icon: "/static/img/favicon.png"
+  theme_color: "#1a1815"
+  alternates: {fr: "/" en: "/en" "x-default": "/"}
+  base_css: false
+  css: ["/static/css/fonts.css" "/static/css/cv.css"]
+  js: ["/static/js/cv.js"]
+  head: [
+    raw("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, viewport-fit=cover\">")
+    raw("<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/static/img/apple-touch-icon.png\">")
+    raw("<link rel=\"preload\" href=\"/static/fonts/eb-garamond-normal-latin.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>")
+    raw("<meta name=\"apple-mobile-web-app-status-bar-style\" content=\"default\">")
+    raw(choix_langue)
+  ]
+} [
+  a({href: "#content" class: "skip-link"} t(ui.skip_to_content lang))
+  nav_bar(lang)
+  main({class: "cv" id: "content" tabindex: "-1"} [
+    _hero(lang)
+    _en_bref(lang)
+    _experiences(lang)
+    _formation(lang)
+    _competences(lang)
+    _atouts(lang)
+    _autres(lang)
+    _contact(lang)
+    footer({class: "footer no-print"} span([em("Maxime Lestage") " — {annee}"]))
+  ])
+  _boutons(lang)
+])

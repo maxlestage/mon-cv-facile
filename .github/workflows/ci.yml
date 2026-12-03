@@ -1,0 +1,70 @@
+# Vérifie et teste chaque envoi. Quand tout est vert, la branche est fusionnée
+# toute seule dans master (sauf les branches wip/...), puis master est
+# déployé sur Heroku par deploy.yml.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Rythme par son installeur, puis Facile par Rythme : pas besoin de Rust.
+      - run: curl -fsSL https://pub-557c67d3ac8344c8a14acaf22f106562.r2.dev/install.sh | sh
+      - run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: rythme install facile
+      - run: facile check .
+      - run: facile test .
+
+  merge:
+    name: Fusion dans master
+    needs: test
+    if: >-
+      github.event_name == 'push' &&
+      github.ref_name != github.event.repository.default_branch &&
+      !startsWith(github.ref_name, 'wip/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    concurrency:
+      group: fusion-dans-master
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+      - name: Fusionner ${{ github.ref_name }}
+        env:
+          BRANCH: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+          TARGET: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git merge-base --is-ancestor "$SHA" HEAD; then
+            echo "$BRANCH est déjà dans $TARGET."
+            exit 0
+          fi
+          if git merge-base --is-ancestor HEAD "$SHA"; then
+            git merge --ff-only "$SHA"
+          else
+            git merge --no-ff --no-edit "$SHA" -m "Fusion de '$BRANCH' dans $TARGET"
+          fi
+          git push origin "HEAD:$TARGET"
+          # La branche fusionnée n'a plus de raison d'être.
+          git push origin --delete "$BRANCH" || true
+      # Un envoi fait par un workflow n'en lance aucun autre : lancer le déploiement.
+      - name: Déployer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ github.event.repository.default_branch }}
+        run: gh workflow run deploy.yml --ref "$TARGET" --repo "$GITHUB_REPOSITORY"

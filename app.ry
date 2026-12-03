@@ -1,0 +1,54 @@
+# Le CV de Maxime Lestage, écrit en Rythme et servi par Facile.
+#   facile dev       http://localhost:3000 (français), /en (anglais)
+#   facile check     vérifie tout, sans rien lancer
+#   facile test      lance les tests de tests/
+
+use vues
+
+fn _page(lang) = fn(req) = vues.cv_page(lang)
+
+app("Maxime Lestage — CV")
+  |> settings({lang: "fr"})
+  |> on_get("/" _page("fr"))
+  |> on_get("/en" _page("en"))
+  # Les adresses de la version React, gardées pour les liens déjà partagés.
+  |> on_get("/profile.jpg" fn(req) = redirect("/static/img/profile.jpg" 301))
+  |> on_get("/favicon.png" fn(req) = redirect("/static/img/favicon.png" 301))
+  |> on_get("/apple-touch-icon.png" fn(req) = redirect("/static/img/apple-touch-icon.png" 301))
+  |> not_found(fn(req) = redirect("/" 302))
+  |> pwa({
+    name: "Maxime Lestage — CV"
+    short_name: "CV Lestage"
+    description: "CV de Maxime Lestage — Ingénieur logiciel"
+    lang: "fr"
+    id: "/"
+    start_url: "/"
+    scope: "/"
+    orientation: "portrait"
+    categories: ["business" "personalization"]
+    theme_color: "#1a1815"
+    background_color: "#f7f4ec"
+    display: :standalone
+    icons: [
+      {src: "/static/img/pwa-192.png" sizes: "192x192"}
+      {src: "/static/img/pwa-512.png" sizes: "512x512"}
+      {src: "/static/img/pwa-512.png" sizes: "512x512" purpose: :maskable}
+    ]
+    # Tout ce qu'il faut pour lire le CV sans réseau, dans les deux langues.
+    precache: [
+      "/en"
+      "/static/css/fonts.css"
+      "/static/css/cv.css"
+      "/static/js/cv.js"
+      "/static/img/profile.jpg"
+      "/static/img/favicon.png"
+      "/static/img/apple-touch-icon.png"
+      "/static/fonts/eb-garamond-normal-latin.woff2"
+      "/static/fonts/eb-garamond-normal-latin-ext.woff2"
+      "/static/fonts/eb-garamond-italic-latin.woff2"
+      "/static/fonts/eb-garamond-italic-latin-ext.woff2"
+    ]
+  })
+  |> health()
+  |> assets("/static" "public")
+  |> middleware(mw.shield())
