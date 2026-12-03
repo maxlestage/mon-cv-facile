@@ -21,7 +21,7 @@ En ligne : https://cv-lestage-facile-655f1c8087f8.herokuapp.com/ (anglais : `/en
 | `public/css/` | les feuilles de style (site, PDF) et les polices (EB Garamond, servies par le site) |
 | `public/cv/` | le CV en PDF, en français et en anglais (faits par `scripts/generer.sh`) |
 | `scripts/generer.sh` | refait le PDF et les images d'aperçu à partir de `donnees.ry`, avec Chrome |
-| `public/css/animations.css` | les animations, en CSS menées par le défilement : arrivée, apparitions, soulignés qui se peignent, barre de lecture, section active du menu, fondu FR ↔ EN (coupées pour « réduire les animations » et à l'impression) |
+| `public/css/animations.css` | les animations, en CSS menées par le défilement : arrivée, apparitions, soulignés qui se peignent, barre de lecture, section active du menu, fondu FR ↔ EN (en simples fondus avec « Réduire les animations », coupées à l'impression) |
 | `public/img/` | photo, favicon et icônes de l'application |
 | `tests/app_test.ry` | les tests |
 | `deploy-heroku.sh` | le déploiement sur Heroku |

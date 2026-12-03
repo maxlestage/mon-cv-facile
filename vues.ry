@@ -12,6 +12,14 @@ cv = donnees.cv
 ui = donnees.ui
 site = donnees.site
 
+## La version des feuilles de style, tirée de leur contenu au démarrage :
+## leur adresse change avec elles (`?v=...`), et aucun cache (navigateur,
+## application installée) ne garde une ancienne feuille.
+version = slice(hmac_sha256("cv" ["fonts" "cv" "animations"].map { |f| unwrap_or(read_file("public/css/{f}.css") "") }.join("")) 0 10)
+
+## L'adresse d'une feuille de style, avec sa version.
+fn feuille(nom) = "/static/css/{nom}.css?v={version}"
+
 ## L'année du pied de page, lue au démarrage.
 annee = today().year
 
@@ -178,7 +186,7 @@ fn cv_page(lang) = page({
   theme_color: "#1a1815"
   alternates: {fr: "/" en: "/en" "x-default": "/"}
   base_css: false
-  css: ["/static/css/fonts.css" "/static/css/cv.css" "/static/css/animations.css"]
+  css: [feuille("fonts") feuille("cv") feuille("animations")]
   head: [
     raw("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, viewport-fit=cover\">")
     raw("<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/static/img/apple-touch-icon.png\">")

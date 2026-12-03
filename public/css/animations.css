@@ -1,9 +1,10 @@
 /* Les animations du CV : uniquement de la feuille de style, menées par le
    chargement et par le défilement (scroll-driven animations). Aucun script :
    le menu et les lignes dépliables sont des îlots Rythme (client/).
-   Rien à l'impression, ni pour les visiteurs qui demandent moins de
-   mouvement ; un navigateur qui ne connaît pas ces animations montre la page
-   telle quelle. */
+   Rien à l'impression. Pour les visiteurs qui demandent moins de mouvement
+   (« Réduire les animations » sur iPhone), les mêmes animations deviennent
+   de simples fondus, sans déplacement. Un navigateur qui ne sait pas lier
+   une animation au défilement montre la page telle quelle. */
 
 /* Passage FR ↔ EN : un fondu entre les deux pages (View Transitions). */
 @view-transition {
@@ -24,7 +25,7 @@
   opacity: 0.85;
 }
 
-@media screen and (prefers-reduced-motion: no-preference) {
+@media screen {
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation-duration: 0.35s;
@@ -68,7 +69,10 @@
   .menu-panel.is-open .menu-list li:nth-child(6) { animation-delay: 175ms; }
   .menu-panel.is-open .menu-list li:nth-child(7) { animation-delay: 210ms; }
 
-  /* Petits retours au survol. -------------------------------------- */
+}
+
+/* Petits retours au survol : seulement avec le mouvement. */
+@media screen and (prefers-reduced-motion: no-preference) {
   .cta {
     transition:
       transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
@@ -110,7 +114,7 @@
 /* Au défilement : là où le navigateur sait lier une animation au défilement
    (Chrome, Edge, Safari 26 et suivants). */
 @supports (animation-timeline: view()) {
-  @media screen and (prefers-reduced-motion: no-preference) {
+  @media screen {
     /* La barre de lecture suit la page. */
     .reading-progress {
       animation: cv-progress linear both;
@@ -129,7 +133,7 @@
     .footer {
       animation: cv-reveal linear both;
       animation-timeline: view();
-      animation-range: entry 5% entry 75%;
+      animation-range: entry 0% cover 30%;
     }
 
     /* Le lavis d'aquarelle sous les titres se peint de gauche à droite. */
@@ -216,7 +220,7 @@
 @keyframes cv-reveal {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(32px);
   }
 }
 @keyframes cv-wash {
@@ -231,6 +235,40 @@
   from,
   to {
     font-style: italic;
+  }
+}
+
+/* Moins de mouvement : des fondus, sans déplacement ni zoom. */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes cv-rise {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes cv-rise-small {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes cv-portrait {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes cv-ctas {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes cv-menu {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes cv-reveal {
+    from {
+      opacity: 0;
+    }
   }
 }
 

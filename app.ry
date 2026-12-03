@@ -77,9 +77,9 @@ app("Maxime Lestage — CV")
     # Tout ce qu'il faut pour lire le CV sans réseau, dans les deux langues.
     precache: [
       "/en"
-      "/static/css/fonts.css"
-      "/static/css/cv.css"
-      "/static/css/animations.css"
+      vues.feuille("fonts")
+      vues.feuille("cv")
+      vues.feuille("animations")
       "/static/img/profile.jpg"
       "/static/img/favicon.png"
       "/static/img/apple-touch-icon.png"

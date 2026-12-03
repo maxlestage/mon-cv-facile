@@ -443,7 +443,7 @@ em {
 }
 @media (prefers-reduced-motion: reduce) {
   .exp-panel {
-    transition: none;
+    transition: opacity 0.3s ease;
   }
 }
 
