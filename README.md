@@ -6,7 +6,7 @@ ligne compris). Pas une ligne de JavaScript : le serveur rend les pages en
 Rythme, et les parties interactives sont des **îlots** Rythme compilés en
 WebAssembly.
 
-En ligne : https://cv-lestage-facile-655f1c8087f8.herokuapp.com/ (anglais : `/en`)
+En ligne : https://cv-lestage-facile.onrender.com/ (anglais : `/en`)
 
 ## Fichiers
 
